@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的数据 · 网页端融合迭代示意 v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0; }
+    :root {
+        --brand: #24f4b2;
+        --brand-soft: rgba(36, 244, 178, 0.16);
+        --brand-line: rgba(36, 244, 178, 0.42);
+        --brand-glow: 0 0 12px rgba(36, 244, 178, 0.24);
+        --panel: rgba(18, 38, 42, 0.9);
+        --panel-head: rgba(92, 112, 114, 0.48);
+        --sub: rgba(6, 18, 20, 0.66);
+        --border: rgba(84, 112, 118, 0.52);
+        --border-sub: rgba(42, 72, 78, 0.75);
+        --border-light: rgba(84, 112, 118, 0.28);
+        --txt: rgba(255, 255, 255, 0.9);
+        --txt2: rgba(255, 255, 255, 0.64);
+        --txt3: rgba(255, 255, 255, 0.42);
+        --orange: #fb923c;
+        --green: #4ade80;
+        --red: #ff5d6c;
+        --amber: #f7b955;
+    }
+
+    body {
+        background:
+            radial-gradient(circle at 64% 0%, rgba(126, 146, 139, 0.2) 0, transparent 32%),
+            linear-gradient(180deg, #0b2022 0%, #071c1e 52%, #07191a 100%);
+        color: var(--txt);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        min-height: 100vh;
+        padding: 20px 24px 72px;
+        line-height: 1.5;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; }
+
+    /* ===== 评审说明条 ===== */
+    .concept-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        background: rgba(6, 18, 20, 0.85);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--brand);
+        padding: 9px 14px;
+        margin-bottom: 14px;
+        font-size: 0.76rem;
+        color: var(--txt2);
+    }
+    .concept-banner b { color: var(--brand); }
+    .tag-new, .tag-up, .tag-orig {
+        display: inline-flex;
+        align-items: center;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        padding: 2px 6px;
+        white-space: nowrap;
+    }
+    .tag-new { background: rgba(36,244,178,0.16); color: var(--brand); border: 1px solid rgba(36,244,178,0.45); }
+    .tag-up { background: rgba(247,185,85,0.14); color: var(--amber); border: 1px solid rgba(247,185,85,0.42); }
+    .tag-orig { background: rgba(255,255,255,0.06); color: var(--txt2); border: 1px solid var(--border-sub); }
+
+    /* ===== 顶层模式切换（恢复原版全宽） ===== */
+    .game-mode-tabs {
+        display: flex;
+        background: var(--sub); border: 1px solid var(--border-sub); padding: 4px;
+        margin-bottom: 14px;
+    }
+    .game-mode-tab {
+        flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 11px 14px; cursor: pointer; color: var(--txt2);
+        font-size: 0.9rem; font-weight: 600; background: transparent; border: none;
+    }
+    .game-mode-tab:hover { color: var(--txt); background: rgba(255,255,255,0.03); }
+    .game-mode-tab.active { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+
+    /* 模式内功能区赛季筛选 */
+    .mode-season-filter {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.74rem;
+        color: var(--txt3);
+    }
+    .season-select {
+        height: 28px;
+        background: var(--sub);
+        border: 1px solid var(--border-sub);
+        color: var(--txt);
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 0 10px;
+        cursor: pointer;
+        outline: none;
+    }
+    .season-select:focus { border-color: var(--brand); }
+    .season-select option { background: #0c1f22; color: #fff; }
+
+    /* ===== 原版 Profile Section ===== */
+    .profile-section {
+        background: var(--panel); border: 1px solid var(--border);
+        margin-bottom: 16px; overflow: hidden;
+    }
+    .profile-banner {
+        position: relative; height: 108px;
+        background: linear-gradient(135deg, #122830 0%, #0d2229 55%, #09181d 100%);
+        overflow: hidden;
+    }
+    .profile-banner::before {
+        content: ''; position: absolute; inset: 0;
+        background:
+            radial-gradient(ellipse at 18% 55%, rgba(36,244,178,0.18) 0%, transparent 50%),
+            radial-gradient(ellipse at 82% 25%, rgba(74,222,128,0.12) 0%, transparent 45%);
+    }
+    .profile-banner::after {
+        content: '△'; position: absolute; top: 4px; right: 32px;
+        font-family: 'Orbitron', sans-serif; font-size: 92px; font-weight: 800;
+        color: rgba(255,255,255,0.04);
+    }
+    .profile-info {
+        position: relative; padding: 0 22px 12px; margin-top: -38px;
+        display: flex; align-items: flex-end; gap: 16px; z-index: 2;
+    }
+    .profile-avatar {
+        width: 80px; height: 80px; border-radius: 50%;
+        background: linear-gradient(135deg, #1b3a40, #07191a); border: 3px solid var(--brand);
+        display: flex; align-items: center; justify-content: center; font-size: 1.85rem;
+        overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+    .profile-details { flex: 1; padding-bottom: 2px; }
+    .username-text { font-family: 'Orbitron', sans-serif; font-size: 1.32rem; font-weight: 700; }
+    .profile-meta { display: flex; gap: 18px; margin-top: 3px; font-size: 0.78rem; color: var(--txt2); }
+
+    .profile-tabs {
+        display: flex; align-items: center; padding: 0 18px;
+        border-top: 1px solid var(--border-light); background: rgba(0,0,0,0.25);
+    }
+    .profile-tab {
+        position: relative; padding: 11px 18px; background: transparent; border: none;
+        color: var(--txt2); font-size: 0.88rem; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 6px;
+    }
+    .profile-tab:hover { color: var(--txt); }
+    .profile-tab.active { color: var(--brand); }
+    .profile-tab.active::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+        height: 2px; background: var(--brand);
+    }
+    .profile-tab-note { margin-left: auto; font-size: 0.72rem; color: var(--txt3); }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ===== 通用面板 ===== */
+    .panel-card {
+        background: var(--panel); border: 1px solid var(--border);
+        display: flex; flex-direction: column;
+    }
+    .card-header {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 9px 14px; background: var(--panel-head);
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .card-title { font-size: 0.86rem; font-weight: 800; display: inline-flex; align-items: center; gap: 7px; }
+    .card-meta { font-size: 0.72rem; color: var(--txt2); }
+    .card-badge {
+        font-family: 'Orbitron', monospace; font-size: 0.66rem; font-weight: 700;
+        padding: 2px 7px; background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line);
+    }
+    .link-jump {
+        font-size: 0.72rem; color: var(--brand); background: none; border: none;
+        cursor: pointer; font-weight: 600;
+    }
+    .link-jump:hover { text-decoration: underline; }
+
+    /* ===== 总览 Tab：上下两排统一采用 320px 1fr 双列对齐 ===== */
+    .overview-row-1 {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 16px;
+        align-items: stretch;
+        margin-bottom: 16px;
+    }
+    .overview-row-2 {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+
+    /* 原版段位卡（保持原样） */
+    .rank-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .current-rank {
+        display: flex; align-items: center; gap: 14px;
+        padding: 16px 14px; background: var(--sub); border: 1px solid var(--border-sub);
+    }
+    .rank-icon {
+        width: 56px; height: 56px; background: rgba(36,244,178,0.08);
+        border: 1px solid var(--brand-line); display: flex; align-items: center; justify-content: center;
+        font-size: 1.7rem; flex-shrink: 0;
+    }
+    .rank-tier { font-size: 1.25rem; font-weight: 800; }
+    .peak-rank {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 14px; background: var(--sub); border: 1px solid var(--border-sub);
+    }
+    .peak-rank-info { flex: 1; }
+    .peak-rank-label { font-size: 0.7rem; color: var(--txt3); }
+    .peak-rank-value { font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+    .peak-rank-season {
+        font-family: 'Orbitron', monospace; font-size: 0.7rem; color: var(--amber);
+        border: 1px solid rgba(247,185,85,0.35); padding: 2px 6px;
+    }
+
+    /* 原版综合数据卡（保持原版字段与列数） */
+    .stats-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; flex: 1; }
+    .stats-columns.two-cols { grid-template-columns: repeat(2, 1fr); }
+    .stats-column { display: flex; flex-direction: column; gap: 8px; }
+    .stats-column-header {
+        display: flex; align-items: center; gap: 6px;
+        font-size: 0.78rem; font-weight: 700; color: var(--txt2);
+        padding-bottom: 4px; border-bottom: 1px solid var(--border-light);
+    }
+    .stat-column-item {
+        background: var(--sub); border: 1px solid var(--border-sub);
+        padding: 9px 11px; flex: 1; display: flex; flex-direction: column; justify-content: center;
+    }
+    .stat-column-item.primary { border-left: 3px solid var(--brand); }
+    .stat-column-value { font-family: 'Orbitron', monospace; font-size: 1.02rem; font-weight: 700; }
+    .stat-column-item.primary .stat-column-value { font-size: 1.32rem; color: var(--brand); text-shadow: var(--brand-glow); }
+    .stat-column-value.orange { color: var(--orange) !important; text-shadow: none !important; }
+    .stat-column-value.green { color: var(--green) !important; text-shadow: none !important; }
+    .stat-column-label { font-size: 0.7rem; color: var(--txt3); margin-top: 2px; }
+
+    /* ===== 下半区左侧竖排能力栏（320px） ===== */
+    .ability-sidebar { display: flex; flex-direction: column; gap: 14px; }
+
+    .mini-seg { display: inline-flex; background: var(--sub); border: 1px solid var(--border-sub); }
+    .mini-seg button {
+        padding: 2px 7px; background: transparent; border: none;
+        color: var(--txt2); font-size: 0.68rem; font-weight: 600; cursor: pointer;
+    }
+    .mini-seg button.active { background: var(--brand-soft); color: var(--brand); }
+
+    /* 侧栏雷达（精简：仅五维图 + Hover 悬浮详情） */
+    .side-radar-body {
+        position: relative;
+        padding: 12px 14px 14px;
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .radar-legend { display: flex; gap: 14px; font-size: 0.68rem; color: var(--txt2); }
+    .legend-dot { display: inline-block; width: 8px; height: 8px; margin-right: 4px; vertical-align: middle; }
+    .radar-hint { font-size: 0.66rem; color: var(--txt3); }
+    .radar-hit-target { cursor: pointer; }
+    .radar-tooltip {
+        position: absolute;
+        left: 14px; right: 14px; bottom: 12px;
+        background: rgba(6, 15, 18, 0.96);
+        border: 1px solid var(--brand-line);
+        padding: 8px 10px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(4px);
+        transition: opacity 0.14s ease, transform 0.14s ease;
+        z-index: 15;
+    }
+    .radar-tooltip.show { opacity: 1; transform: translateY(0); }
+    .rt-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .rt-title { font-size: 0.78rem; font-weight: 800; color: var(--txt); }
+    .rt-diff { font-family: 'Orbitron', monospace; font-size: 0.68rem; font-weight: 700; }
+    .rt-diff.up { color: var(--brand); }
+    .rt-diff.dn { color: var(--red); }
+    .rt-vals { display: flex; gap: 12px; font-size: 0.7rem; color: var(--txt2); margin-bottom: 3px; }
+    .rt-vals b { font-family: 'Orbitron', monospace; color: var(--txt); }
+    .rt-desc { font-size: 0.66rem; color: var(--txt3); line-height: 1.4; }
+
+    /* 侧栏爆破命中分布 */
+    .side-hit-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .hit-row { display: grid; grid-template-columns: 38px 1fr 78px; align-items: center; gap: 8px; }
+    .hit-part { font-size: 0.72rem; color: var(--txt2); font-weight: 600; }
+    .hit-track { height: 8px; background: var(--sub); border: 1px solid var(--border-sub); }
+    .hit-fill { height: 100%; background: linear-gradient(90deg, rgba(36,244,178,0.5), var(--brand)); }
+    .hit-fill.head { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .hit-num { font-family: 'Orbitron', monospace; font-size: 0.7rem; text-align: right; }
+    .hit-num span { color: var(--txt3); font-size: 0.62rem; }
+    .baopo-extra-grid {
+        display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+        margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-light);
+    }
+    .baopo-extra-cell { background: var(--sub); border: 1px solid var(--border-sub); padding: 6px 8px; }
+    .baopo-extra-cell .k { font-size: 0.64rem; color: var(--txt3); }
+    .baopo-extra-cell .v { font-family: 'Orbitron', monospace; font-size: 0.82rem; font-weight: 700; color: var(--txt); margin-top: 1px; }
+
+    /* 侧栏常用配置（竖排带真实素材缩略图） */
+    .side-top-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .side-top-group-head {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 0.72rem; color: var(--txt2); font-weight: 700; margin-bottom: 5px;
+    }
+    .side-top-list { display: flex; flex-direction: column; gap: 6px; }
+    .side-top-item {
+        display: flex; align-items: center; gap: 9px;
+        background: var(--sub); border: 1px solid var(--border-sub); padding: 6px 8px;
+        transition: border-color 0.15s ease;
+    }
+    .side-top-item:hover { border-color: var(--brand-line); }
+    .side-thumb-op {
+        width: 34px; height: 34px; flex-shrink: 0;
+        border: 1px solid var(--border-sub);
+        background: linear-gradient(135deg, rgba(36,244,178,0.14), rgba(6,18,20,0.9));
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Orbitron', monospace; font-size: 0.68rem; font-weight: 800; color: var(--brand);
+    }
+    .side-thumb-gun {
+        width: 56px; height: 28px; flex-shrink: 0;
+        background: rgba(18,38,42,0.7); border: 1px solid var(--border-sub);
+        display: flex; align-items: center; justify-content: center; padding: 2px 4px;
+    }
+    .side-thumb-gun img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .side-thumb-map {
+        width: 34px; height: 28px; flex-shrink: 0;
+        border: 1px solid var(--border-sub);
+        background: linear-gradient(135deg, #1b3540 0%, #0d1d24 100%);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.62rem; font-family: 'Orbitron', monospace; color: var(--txt2);
+    }
+    .side-top-info { flex: 1; min-width: 0; }
+    .side-top-name { font-size: 0.78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-top-sub { font-size: 0.66rem; color: var(--txt3); }
+    .side-top-val { font-family: 'Orbitron', monospace; font-size: 0.76rem; font-weight: 700; color: var(--brand); text-align: right; }
+    .side-top-val.neg { color: var(--red); }
+
+    /* ===== 下半区右侧主栏：原版最近对局（首屏直达） ===== */
+    .matches-panel-body { padding: 10px 14px 14px; }
+    .date-group + .date-group { margin-top: 10px; }
+    .date-group-head {
+        display: flex; align-items: center; gap: 12px;
+        padding: 6px 2px; border-bottom: 1px dashed var(--border-light); font-size: 0.76rem;
+    }
+    .date-label { font-family: 'Orbitron', monospace; font-size: 0.84rem; font-weight: 800; }
+    .date-count { font-family: 'Orbitron', monospace; font-size: 0.66rem; color: var(--txt3); }
+    .date-wl { font-family: 'Orbitron', monospace; font-weight: 800; }
+    .date-wl .w { color: var(--brand); }
+    .date-wl .sep { color: var(--txt3); margin: 0 3px; font-weight: 400; }
+    .date-wl .l { color: var(--red); }
+
+    .battle-record-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .battle-record-item {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--sub); border: 1px solid var(--border-sub);
+        padding: 10px 12px; cursor: pointer; transition: border-color 0.15s ease;
+    }
+    .battle-record-item:hover { border-color: var(--brand-line); background: rgba(36,244,178,0.04); }
+    .battle-avatar {
+        width: 42px; height: 42px; border: 1px solid var(--border-sub);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Orbitron', monospace; font-size: 0.72rem; font-weight: 800; color: var(--brand);
+        flex-shrink: 0; background: linear-gradient(135deg, rgba(36,244,178,0.12), rgba(6,18,20,0.9));
+    }
+    .battle-info { flex: 1; min-width: 0; }
+    .battle-status { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .battle-tag { font-size: 0.64rem; font-weight: 700; padding: 1px 6px; border: 1px solid; }
+    .battle-tag.win { color: var(--brand); border-color: var(--brand-line); background: var(--brand-soft); }
+    .battle-tag.lose { color: var(--red); border-color: rgba(255,93,108,0.4); background: rgba(255,93,108,0.1); }
+    .battle-op { font-size: 0.82rem; font-weight: 700; }
+    .battle-map { font-size: 0.72rem; color: var(--txt2); }
+    .battle-time { font-size: 0.64rem; color: var(--txt3); margin-top: 1px; }
+    .battle-result { text-align: right; min-width: 100px; }
+    .battle-profit { font-family: 'Orbitron', monospace; font-size: 0.96rem; font-weight: 800; color: var(--brand); }
+    .battle-profit.neg { color: var(--red); }
+    .battle-kills { font-family: 'Orbitron', monospace; font-size: 0.7rem; color: var(--txt2); margin-top: 2px; }
+    .view-all-btn {
+        display: block; width: 100%; margin-top: 12px; padding: 9px;
+        background: transparent; border: 1px solid var(--brand); color: var(--brand);
+        font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .view-all-btn:hover { background: rgba(36,244,178,0.08); }
+
+    /* ===== 作战数据 Tab（全面引入真实游戏素材） ===== */
+    .combat-data-stack { display: flex; flex-direction: column; gap: 18px; }
+    .combat-section-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 10px 16px; background: var(--panel-head);
+        border-bottom: 1px solid rgba(255,255,255,0.06); flex-wrap: wrap;
+    }
+    .combat-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .combat-kicker { font-family: 'Orbitron', monospace; font-size: 0.66rem; color: var(--brand); letter-spacing: 0.14em; }
+    .combat-title-wrap h3 { font-size: 0.94rem; font-weight: 800; }
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+        padding: 4px 10px; background: var(--sub); border: 1px solid var(--border-sub);
+        color: var(--txt2); font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+    .chip:hover { color: var(--txt); }
+    .chip.active { background: var(--brand-soft); border-color: var(--brand-line); color: var(--brand); }
+    .combat-section-body { padding: 16px; }
+
+    /* 1. 100% 复用原版 my-data.html 的 .combat-map-board 战术地形样式与标点 */
+    .combat-map-board {
+        position: relative;
+        height: 360px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 255, 204, 0.26);
+        background:
+            linear-gradient(135deg, rgba(255,255,255,0.08) 0 1px, transparent 1px 18px),
+            radial-gradient(circle at 28% 28%, rgba(115, 161, 177, 0.38), transparent 25%),
+            radial-gradient(circle at 68% 20%, rgba(115, 161, 177, 0.24), transparent 20%),
+            radial-gradient(circle at 48% 66%, rgba(44, 76, 88, 0.44), transparent 32%),
+            linear-gradient(145deg, #1d3340 0%, #142632 42%, #1b1c28 72%, #101820 100%);
+        box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.45);
+        margin-bottom: 14px;
+    }
+    .combat-map-board::before {
+        content: '';
+        position: absolute;
+        inset: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        pointer-events: none;
+    }
+    .combat-map-board::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(18deg, transparent 0 40%, rgba(215, 82, 90, 0.08) 41% 56%, transparent 57%),
+            linear-gradient(130deg, transparent 0 48%, rgba(255,255,255,0.06) 49% 51%, transparent 52%),
+            radial-gradient(circle at 85% 18%, rgba(255,255,255,0.08), transparent 18%);
+        pointer-events: none;
+    }
+    .combat-map-hud {
+        position: absolute; top: 18px; left: 22px; z-index: 2;
+        font-family: 'Orbitron', monospace; font-size: 0.66rem;
+        color: rgba(255,255,255,0.45); letter-spacing: 0.1em;
+    }
+    .combat-map-marker {
+        position: absolute; z-index: 4;
+        transform: translate(-50%, -50%);
+        background: transparent; border: none; padding: 0;
+        cursor: pointer; color: var(--txt); font: inherit;
+    }
+    .combat-marker-dot {
+        display: block; width: 14px; height: 14px; margin: 0 auto 6px;
+        border: 2px solid rgba(255,255,255,0.9);
+        background: var(--brand);
+        box-shadow: 0 0 0 5px rgba(36,244,178,0.18), 0 0 18px rgba(36,244,178,0.65);
+        transform: rotate(45deg);
+        transition: transform 0.15s ease;
+    }
+    .combat-map-marker.neg .combat-marker-dot {
+        background: var(--red);
+        box-shadow: 0 0 0 5px rgba(255,93,108,0.18), 0 0 18px rgba(255,93,108,0.65);
+    }
+    .combat-map-marker:hover .combat-marker-dot,
+    .combat-map-marker.selected .combat-marker-dot { transform: rotate(45deg) scale(1.2); }
+
+    .combat-marker-label {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 3px 9px;
+        background: rgba(6, 18, 20, 0.88);
+        border: 1px solid rgba(84, 112, 118, 0.7);
+        font-size: 0.76rem; font-weight: 700; white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .combat-map-marker.selected .combat-marker-label { border-color: var(--brand); }
+    .combat-marker-label b { font-family: 'Orbitron', monospace; font-size: 0.72rem; color: var(--brand); }
+    .combat-map-marker.neg .combat-marker-label b { color: var(--red); }
+
+    .combat-map-popover {
+        position: absolute; left: 50%; bottom: calc(100% + 14px);
+        width: 176px; transform: translateX(-50%) translateY(6px);
+        opacity: 0; visibility: hidden; pointer-events: none;
+        display: flex; flex-direction: column; gap: 4px;
+        padding: 10px 12px; background: rgba(6, 14, 18, 0.96);
+        border: 1px solid var(--brand-line); box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+        text-align: left; transition: all 0.16s ease; z-index: 20;
+    }
+    .combat-map-popover.align-down { bottom: auto; top: calc(100% + 12px); }
+    .combat-map-popover strong { font-size: 0.84rem; color: #fff; border-bottom: 1px solid var(--border-light); padding-bottom: 4px; margin-bottom: 2px; }
+    .combat-map-popover span { font-size: 0.72rem; color: var(--txt2); display: flex; justify-content: space-between; }
+    .combat-map-popover em { font-style: normal; font-family: 'Orbitron', monospace; color: var(--txt); font-weight: 700; }
+    .combat-map-popover em.pos { color: var(--brand); }
+    .combat-map-popover em.neg { color: var(--red); }
+    .combat-map-marker:hover .combat-map-popover,
+    .combat-map-marker:focus .combat-map-popover {
+        opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
+    }
+
+    /* 2. 干员 & 枪械顶部视觉焦点卡条（真实游戏素材填充，打破纯表格单调感） */
+    .showcase-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+    .op-hero-card {
+        position: relative;
+        height: 118px;
+        background: linear-gradient(135deg, rgba(16, 36, 40, 0.95) 0%, rgba(6, 18, 20, 0.95) 100%);
+        border: 1px solid var(--border-sub);
+        overflow: hidden;
+        display: flex;
+        align-items: stretch;
+        transition: border-color 0.15s ease;
+    }
+    .op-hero-card:hover { border-color: var(--brand-line); }
+    .op-hero-card.top1 { border-left: 3px solid var(--brand); }
+    .op-hero-img-wrap {
+        width: 96px; position: relative; flex-shrink: 0; overflow: hidden;
+        background:
+            repeating-linear-gradient(-45deg, rgba(36,244,178,0.05) 0 6px, transparent 6px 12px),
+            linear-gradient(160deg, #163038 0%, #081518 100%);
+        border-right: 1px solid var(--border-sub);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    }
+    .op-slot-code {
+        font-family: 'Orbitron', monospace; font-size: 1.05rem; font-weight: 800;
+        color: rgba(36,244,178,0.75); letter-spacing: 0.08em;
+    }
+    .op-slot-hint {
+        font-size: 0.6rem; color: var(--txt3); letter-spacing: 0.04em;
+        border: 1px dashed rgba(84,112,118,0.6); padding: 1px 5px;
+    }
+    .op-hero-rank {
+        position: absolute; top: 6px; left: 6px; z-index: 2;
+        font-family: 'Orbitron', monospace; font-size: 0.62rem; font-weight: 800;
+        padding: 2px 5px; background: rgba(6,18,20,0.88); color: var(--brand); border: 1px solid var(--brand-line);
+    }
+    .op-hero-info {
+        flex: 1; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .op-hero-name-row { display: flex; align-items: center; gap: 6px; }
+    .op-hero-name { font-size: 0.96rem; font-weight: 800; }
+    .op-hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .op-hero-stat .k { font-size: 0.64rem; color: var(--txt3); }
+    .op-hero-stat .v { font-family: 'Orbitron', monospace; font-size: 0.86rem; font-weight: 700; color: var(--brand); }
+    .op-hero-stat .v.plain { color: var(--txt); }
+
+    /* 枪械展陈卡（高清透明武器实机图） */
+    .gun-hero-card {
+        background: linear-gradient(180deg, rgba(16, 36, 40, 0.88) 0%, rgba(6, 18, 20, 0.95) 100%);
+        border: 1px solid var(--border-sub);
+        padding: 10px 12px;
+        display: flex; flex-direction: column; gap: 8px;
+        transition: border-color 0.15s ease;
+    }
+    .gun-hero-card:hover { border-color: var(--brand-line); }
+    .gun-hero-card.top1 { border-top: 2px solid var(--brand); }
+    .gun-hero-top { display: flex; align-items: center; justify-content: space-between; }
+    .gun-hero-name { font-family: 'Orbitron', monospace; font-size: 0.92rem; font-weight: 800; }
+    .gun-stage {
+        height: 68px;
+        background:
+            radial-gradient(ellipse at 50% 60%, rgba(36,244,178,0.12) 0%, transparent 65%),
+            rgba(4, 13, 15, 0.72);
+        border: 1px solid rgba(42,72,78,0.55);
+        display: flex; align-items: center; justify-content: center;
+        padding: 6px 12px;
+    }
+    .gun-stage img {
+        max-width: 100%; max-height: 100%; object-fit: contain;
+        filter: drop-shadow(0 4px 10px rgba(0,0,0,0.7));
+    }
+    .gun-hero-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .gun-hero-metrics .k { font-size: 0.62rem; color: var(--txt3); }
+    .gun-hero-metrics .v { font-family: 'Orbitron', monospace; font-size: 0.8rem; font-weight: 700; color: var(--txt); }
+    .gun-hero-metrics .v.hi { color: var(--brand); }
+
+    /* 通用可排序数据表（行内嵌真实素材缩略图） */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .data-table th {
+        text-align: right; padding: 8px 10px;
+        background: rgba(6,18,20,0.78); border-bottom: 1px solid var(--border);
+        color: var(--txt2); font-size: 0.72rem; font-weight: 700;
+        cursor: pointer; user-select: none; white-space: nowrap;
+    }
+    .data-table th:first-child { text-align: left; }
+    .data-table th:hover, .data-table th.sorted { color: var(--brand); }
+    .data-table th .sort-ind { margin-left: 4px; font-size: 0.64rem; opacity: 0.8; }
+    .data-table td {
+        text-align: right; padding: 8px 10px;
+        border-bottom: 1px solid var(--border-light);
+        font-family: 'Orbitron', monospace; font-size: 0.78rem; color: var(--txt);
+        vertical-align: middle;
+    }
+    .data-table td:first-child { text-align: left; font-family: 'Inter', sans-serif; font-weight: 600; }
+    .data-table tbody tr { background: rgba(6,18,20,0.42); transition: background 0.12s ease; }
+    .data-table tbody tr:hover,
+    .data-table tbody tr.hl { background: rgba(36,244,178,0.09); }
+
+    .entity-cell { display: inline-flex; align-items: center; gap: 10px; }
+    .tbl-op-avatar {
+        width: 34px; height: 34px; border: 1px dashed rgba(84,112,118,0.75);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: 'Orbitron', monospace; font-size: 0.68rem; font-weight: 800; color: var(--brand);
+        flex-shrink: 0; background: linear-gradient(135deg, rgba(36,244,178,0.1), #081518);
+    }
+    .tbl-gun-thumb {
+        width: 82px; height: 32px; background: rgba(4,14,16,0.8);
+        border: 1px solid var(--border-sub); padding: 2px 6px;
+        display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .tbl-gun-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .tbl-map-thumb {
+        width: 72px; height: 38px; flex-shrink: 0;
+        border: 1px solid var(--border-sub);
+        background:
+            linear-gradient(135deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 10px),
+            linear-gradient(145deg, #1b3440 0%, #0d1d24 100%);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: 'Orbitron', monospace; font-size: 0.6rem; color: var(--txt3);
+        letter-spacing: 0.06em;
+    }
+    .role-pill {
+        font-size: 0.62rem; padding: 1px 5px;
+        background: rgba(255,255,255,0.06); border: 1px solid var(--border-sub);
+        color: var(--txt2); font-weight: 500;
+    }
+    .val-pos { color: var(--brand) !important; font-weight: 700; }
+    .val-neg { color: var(--red) !important; font-weight: 700; }
+
+    @media (max-width: 880px) {
+        .overview-row-1, .overview-row-2, .showcase-grid { grid-template-columns: 1fr; }
+        .top-bar { flex-direction: column; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+    <!-- 迭代说明条 -->
+    <div class="concept-banner">
+        <div>
+            <b>v3 调整</b>：① 赛季筛选移回模式内功能区；② 能力五维图去掉进度条，改为<b>纯雷达 + Hover 详情</b>，爆破去掉「关键局」；③ 仅烽火保留地图标点看板，战场/爆破改为<b>地图缩略图+表格</b>。
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+            <span class="tag-orig">原版保留</span>
+            <span class="tag-new">NEW 新增</span>
+            <span class="tag-up">素材升级</span>
+        </div>
+    </div>
+
+    <!-- 顶层模式切换（原版全宽） -->
+    <div class="game-mode-tabs" id="modeTabs">
+        <button class="game-mode-tab active" data-mode="fenghuo">🔥 烽火地带</button>
+        <button class="game-mode-tab" data-mode="zhanchang">⚔️ 全面战场</button>
+        <button class="game-mode-tab" data-mode="baopo">💣 黑潮爆破</button>
+    </div>
+
+    <!-- 原版 Profile Section -->
+    <section class="profile-section">
+        <div class="profile-banner"></div>
+        <div class="profile-info">
+            <div class="profile-avatar">🎮</div>
+            <div class="profile-details">
+                <div class="username-text">DeltaOperator</div>
+                <div class="profile-meta" id="profileMeta">
+                    <span>🎯 等级 56</span>
+                    <span>⏱️ 总游戏时长 328h</span>
+                    <span>📊 S8 赛季</span>
+                </div>
+            </div>
+        </div>
+        <div class="profile-tabs" id="subTabs">
+            <button class="profile-tab active" data-tab="overview">总览</button>
+            <button class="profile-tab" data-tab="operational">作战数据 <span class="tag-up" id="opTabTag">素材升级</span></button>
+            <button class="profile-tab" data-tab="matches">战绩</button>
+            <div class="mode-season-filter">
+                <label for="seasonSelect">赛季</label>
+                <select class="season-select" id="seasonSelect">
+                    <option value="s8">S8 赛季</option>
+                    <option value="s7">S7 赛季</option>
+                    <option value="all">全部赛季</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== Tab 1：总览 ==================== -->
+    <div class="tab-pane active" id="pane-overview">
+        <!-- Row 1：完全保留原版 320px 段位卡 + 1fr 综合数据卡 -->
+        <div class="overview-row-1">
+            <div class="panel-card">
+                <div class="card-header">
+                    <span class="card-title">当前段位 <span class="tag-orig">原版</span></span>
+                    <span class="card-badge" id="rankSeason">S8 赛季</span>
+                </div>
+                <div class="rank-body" id="rankBody"></div>
+            </div>
+
+            <div class="panel-card">
+                <div class="card-header">
+                    <span class="card-title" id="statsTitle"></span>
+                    <span class="card-meta" id="statsMeta"></span>
+                </div>
+                <div class="stats-columns" id="statsColumns"></div>
+            </div>
+        </div>
+
+        <!-- Row 2：左 320px 竖排新增能力栏 + 右 1fr 原版战绩列表（首屏滚动即见） -->
+        <div class="overview-row-2">
+            <!-- 左侧竖排能力栏 -->
+            <aside class="ability-sidebar">
+                <!-- 1. 五维能力雷达（纯雷达 + Hover 显示详情） -->
+                <div class="panel-card">
+                    <div class="card-header">
+                        <span class="card-title">能力评估 <span class="tag-new">NEW</span></span>
+                        <span class="card-meta">近10局 vs 赛季</span>
+                    </div>
+                    <div class="side-radar-body">
+                        <svg id="radarSvg" width="250" height="214" viewBox="0 0 250 214"></svg>
+                        <div class="radar-legend">
+                            <span><i class="legend-dot" style="background:var(--brand)"></i>近10局</span>
+                            <span><i class="legend-dot" style="background:rgba(255,255,255,0.42)"></i>赛季平均</span>
+                        </div>
+                        <div class="radar-hint">悬停各维度顶点查看详细数值</div>
+                        <div class="radar-tooltip" id="radarTooltip"></div>
+                    </div>
+                </div>
+
+                <!-- 2. 爆破模式独有：命中部位分布 + 爆破专项 -->
+                <div class="panel-card" id="baopoHitCard" style="display:none;">
+                    <div class="card-header">
+                        <span class="card-title">命中分布与专项 <span class="tag-new">NEW</span></span>
+                        <span class="card-meta">爆破独有</span>
+                    </div>
+                    <div class="side-hit-body" id="baopoHitBody"></div>
+                </div>
+
+                <!-- 3. 常用配置速览（干员 / 枪械 / 地图 Top3 竖排带真实素材） -->
+                <div class="panel-card">
+                    <div class="card-header">
+                        <span class="card-title">常用配置 Top3 <span class="tag-new">NEW</span></span>
+                        <button class="link-jump" onclick="switchSubTab('operational')">作战数据 ›</button>
+                    </div>
+                    <div class="side-top-body" id="sideTopBody"></div>
+                </div>
+            </aside>
+
+            <!-- 右侧主栏：原版最近对局（按日聚合，不需翻长页面） -->
+            <div class="panel-card">
+                <div class="card-header">
+                    <span class="card-title">⚔️ 最近对局 <span class="tag-orig">原版保留 · 紧接首屏</span></span>
+                    <button class="link-jump" onclick="switchSubTab('matches')">查看更多 ›</button>
+                </div>
+                <div class="matches-panel-body" id="recentMatchesBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== Tab 2：作战数据（真实素材 + 原版地图标点） ==================== -->
+    <div class="tab-pane" id="pane-operational">
+        <div class="combat-data-stack">
+            <!-- Section 1：地图数据（复用原版真实地图标点样式 + 下方明细表） -->
+            <section class="panel-card" id="sec-map">
+                <div class="combat-section-head">
+                    <div class="combat-title-wrap">
+                        <span class="combat-kicker">MAP DATA</span>
+                        <h3>地图数据</h3>
+                        <span class="tag-up" id="mapSectionTag">复用原版标点样式</span>
+                    </div>
+                    <div class="chip-group" id="mapFilters"></div>
+                </div>
+                <div class="combat-section-body">
+                    <!-- 原版全宽真实地形底图 + 标点 + 悬浮气泡 -->
+                    <div class="combat-map-board" id="combatMapBoard"></div>
+                    <!-- 联动可排序明细表（点击标点可高亮对应行） -->
+                    <table class="data-table" id="mapTable"></table>
+                </div>
+            </section>
+
+            <!-- Section 2：干员数据（干员立绘焦点卡 + 带头像明细表） -->
+            <section class="panel-card" id="sec-op">
+                <div class="combat-section-head">
+                    <div class="combat-title-wrap">
+                        <span class="combat-kicker">OPERATOR DATA</span>
+                        <h3>干员数据</h3>
+                        <span class="tag-up">干员素材 + 兵种筛选</span>
+                    </div>
+                    <div class="chip-group" id="opFilters"></div>
+                </div>
+                <div class="combat-section-body">
+                    <div class="showcase-grid" id="opShowcase"></div>
+                    <table class="data-table" id="opTable"></table>
+                </div>
+            </section>
+
+            <!-- Section 3：枪械数据（武器实机展陈卡 + 带武器图明细表） -->
+            <section class="panel-card" id="sec-gun">
+                <div class="combat-section-head">
+                    <div class="combat-title-wrap">
+                        <span class="combat-kicker">WEAPON DATA</span>
+                        <h3>枪械数据</h3>
+                        <span class="tag-up">枪械素材 + 命中率 / 场均击败</span>
+                    </div>
+                    <div class="chip-group" id="gunFilters"></div>
+                </div>
+                <div class="combat-section-body">
+                    <div class="showcase-grid" id="gunShowcase"></div>
+                    <table class="data-table" id="gunTable"></table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ==================== Tab 3：战绩（原版占位） ==================== -->
+    <div class="tab-pane" id="pane-matches">
+        <div class="panel-card">
+            <div class="card-header">
+                <span class="card-title">📋 战绩记录</span>
+                <span class="card-meta">保持原版不变</span>
+            </div>
+            <div style="padding:36px 20px;text-align:center;color:var(--txt2);font-size:0.86rem;">
+                战绩 Tab 保持原版 <code style="color:var(--brand)">my-data.html</code> 的按日聚合与地图筛选列表。
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// 仅使用仓库内真正的三角洲实机素材（枪械为游戏实机透明图；干员与地图底图预留标准素材槽位，待接入官方资源）
+const ASSETS = {
+    opCodes: {
+        '威龙': 'D-WOLF',
+        '骇爪': 'HACK',
+        '露娜': 'LUNA',
+        '蜂医': 'STINGER',
+        '牧羊人': 'SHEP',
+        '红狼': 'WOLF',
+        '暗刃': 'BLADE'
+    },
+    guns: {
+        'K416': '../discord/batch-publish-20260908-three/01-k437-ae741944/weapon.webp',
+        'M4A1': '../discord/single-confirmation-20260812-m4a1/01-m4a1-28835324/weapon.webp',
+        'Vector': '../discord/batch-publish-20260921-three/03-vector-7745aedf/weapon.webp',
+        'AS Val': '../discord/batch-publish-20260823-two/02-as-val-5c62d27c/weapon.webp',
+        'PKM': '../shared/images/PKM.png',
+        'M700': '../discord/batch-publish-20260804-five/03-m82-b620be00/weapon.webp',
+        'SR-25': '../discord/batch-publish-20260908-three/02-m14-a7f1bd99/weapon.webp',
+        'AKM': '../discord/single-publish-20260816-akm/01-akm-ab8302e8/weapon.webp',
+        'MP5': '../discord/batch-publish-20260908-three/03-mp5-12f56161/weapon.webp',
+        'AWM': '../discord/batch-publish-20260804-five/03-m82-b620be00/weapon.webp'
+    }
+};
+
+const DATA = {
+    fenghuo: {
+        name: '烽火地带',
+        opTag: '素材升级',
+        rank: { icon: '🏆', tier: '黄金 III', peak: '铂金 I', peakSeason: 'S1' },
+        statsMeta: '总计 1,932 场对局',
+        statsCols: [
+            {
+                title: '💰 经济数据',
+                items: [
+                    { v: '1.35', l: '赚损比', primary: true, cls: 'orange' },
+                    { v: '152.3M', l: '带出价值' },
+                    { v: '89.7M', l: '累计行动报酬' },
+                    { v: '2,847', l: '累计破译曼德尔砖' }
+                ]
+            },
+            {
+                title: '⚔️ 战斗数据',
+                items: [
+                    { v: '2.34', l: '战损比', primary: true },
+                    { v: '4,521', l: '击败干员数' },
+                    { v: '32.5%', l: '命中率' },
+                    { v: '28.5%', l: '精准击败率' }
+                ]
+            },
+            {
+                title: '🤝 团队数据',
+                items: [
+                    { v: '42%', l: '撤离率', primary: true, cls: 'green' },
+                    { v: '45.8M', l: '带出队友价值' },
+                    { v: '156', l: '救助队友' },
+                    { v: '89', l: '复活队友' }
+                ]
+            }
+        ],
+        radar: [
+            { name: '战斗', recent: 78, avg: 72, labelR: '78', labelA: '72', desc: '综合场均击败、伤害与正面交战效率' },
+            { name: '财富', recent: 96, avg: 88, labelR: '96', labelA: '88', desc: '综合带出总价值、净收益与赚损比表现' },
+            { name: '生存', recent: 74, avg: 79, labelR: '74', labelA: '79', desc: '综合撤离率、存活时长与承伤控制' },
+            { name: '合作', recent: 70, avg: 66, labelR: '70', labelA: '66', desc: '综合救助、复活队友与带出队友装备价值' },
+            { name: '探索', recent: 81, avg: 72, labelR: '81', labelA: '72', desc: '综合高价值点位搜索、破译与任务完成度' }
+        ],
+        recentGroups: [
+            {
+                date: '02-03', count: '5 场', w: 2, l: 3,
+                items: [
+                    { win: false, tag: '撤离失败', op: '威龙', map: '烽火地带 | 零号大坝-机密', time: '02-03 10:52', val: '💰 68,304', kills: '💀 4' },
+                    { win: true,  tag: '撤离成功', op: '骇爪', map: '烽火地带 | 长弓溪谷-普通', time: '02-03 10:30', val: '💰 520,000', kills: '💀 7' },
+                    { win: false, tag: '撤离失败', op: '威龙', map: '烽火地带 | 航天基地-机密', time: '02-03 09:45', val: '💰 -180,000', neg: true, kills: '💀 2' },
+                    { win: true,  tag: '撤离成功', op: '骇爪', map: '烽火地带 | 巴克什-普通', time: '02-03 09:10', val: '💰 312,500', kills: '💀 5' },
+                    { win: false, tag: '撤离失败', op: '威龙', map: '烽火地带 | 零号大坝-机密', time: '02-03 08:38', val: '💰 -92,000', neg: true, kills: '💀 3' }
+                ]
+            },
+            {
+                date: '02-02', count: '4 场', w: 3, l: 1,
+                items: [
+                    { win: true,  tag: '撤离成功', op: '暗刃', map: '烽火地带 | 长弓溪谷-机密', time: '02-02 22:50', val: '💰 845,000', kills: '💀 9' },
+                    { win: true,  tag: '撤离成功', op: '骇爪', map: '烽火地带 | 巴克什-机密', time: '02-02 22:15', val: '💰 228,000', kills: '💀 6' },
+                    { win: false, tag: '撤离失败', op: '威龙', map: '烽火地带 | 航天基地-普通', time: '02-02 21:40', val: '💰 45,000', kills: '💀 1' },
+                    { win: true,  tag: '撤离成功', op: '暗刃', map: '烽火地带 | 零号大坝-机密', time: '02-02 20:55', val: '💰 678,000', kills: '💀 8' }
+                ]
+            }
+        ],
+        mapFilters: ['全部难度', '常规', '机密', '绝密'],
+        mapCols: [
+            { key: 'name', label: '地图' },
+            { key: 'matches', label: '对局数' },
+            { key: 'share', label: '场次比' },
+            { key: 'profit', label: '净收益' },
+            { key: 'extract', label: '撤离率' },
+            { key: 'kd', label: '战损比' }
+        ],
+        mapRows: [
+            { name: '长弓溪谷', diff: '常规', x: 23, y: 28, matches: 86, share: 22.2, profit: 8400, profitText: '+8.4M', pos: true, extract: 48.8, kd: 1.48 },
+            { name: '零号大坝', diff: '机密', x: 73, y: 26, matches: 212, share: 54.6, profit: 37200, profitText: '+37.2M', pos: true, extract: 51.6, kd: 1.92 },
+            { name: '巴克什',   diff: '常规', x: 18, y: 69, matches: 31, share: 8.0,  profit: 1600, profitText: '+1.6M', pos: true, extract: 41.9, kd: 1.21 },
+            { name: '潮汐监狱', diff: '绝密', x: 49, y: 73, matches: 17, share: 4.4,  profit: -786, profitText: '-786K', neg: true, extract: 11.8, kd: 0.72 },
+            { name: '航天基地', diff: '绝密', x: 84, y: 66, matches: 42, share: 10.8, profit: -2100, profitText: '-2.1M', neg: true, extract: 18.2, kd: 0.85 }
+        ],
+        opCols: [
+            { key: 'name', label: '干员' },
+            { key: 'matches', label: '战局数' },
+            { key: 'extract', label: '撤离率' },
+            { key: 'profit', label: '净收益' },
+            { key: 'kd', label: '战损比' },
+            { key: 'pl', label: '赚损比' }
+        ],
+        opRows: [
+            { name: '威龙', role: '突击', matches: 526, extract: 42.6, profit: 18600, profitText: '+18.6M', pos: true, kd: 2.48, pl: 1.82 },
+            { name: '骇爪', role: '侦查', matches: 344, extract: 39.1, profit: 9800,  profitText: '+9.8M',  pos: true, kd: 2.15, pl: 1.36 },
+            { name: '露娜', role: '侦查', matches: 218, extract: 46.3, profit: 7200,  profitText: '+7.2M',  pos: true, kd: 2.62, pl: 1.54 },
+            { name: '蜂医', role: '支援', matches: 156, extract: 52.8, profit: 4100,  profitText: '+4.1M',  pos: true, kd: 1.72, pl: 1.27 },
+            { name: '牧羊人', role: '工程', matches: 92, extract: 36.9, profit: -640,  profitText: '-640K',  neg: true, kd: 1.54, pl: 0.91 }
+        ],
+        gunRows: [
+            { name: 'K416',   type: '突击步枪', matches: 286, kills: 1284, acc: 34.2, avgKills: 4.49, rate: 43.8 },
+            { name: 'M4A1',   type: '突击步枪', matches: 212, kills: 936,  acc: 31.8, avgKills: 4.42, rate: 47.2 },
+            { name: 'Vector', type: '冲锋枪',   matches: 164, kills: 692,  acc: 29.5, avgKills: 4.22, rate: 40.2 },
+            { name: 'AS Val', type: '突击步枪', matches: 108, kills: 498,  acc: 36.1, avgKills: 4.61, rate: 41.7 },
+            { name: 'M700',   type: '狙击枪',   matches: 74,  kills: 268,  acc: 48.6, avgKills: 3.62, rate: 44.6 }
+        ],
+        gunRateLabel: '撤离率'
+    },
+
+    zhanchang: {
+        name: '全面战场',
+        opTag: '素材升级 + 修正口径',
+        rank: { icon: '🎖️', tier: '白银 II', peak: '黄金 III', peakSeason: 'S1' },
+        statsMeta: '总计 526 场对局',
+        statsCols: [
+            {
+                title: '🏆 战场表现',
+                items: [
+                    { v: '285', l: '每分钟得分', primary: true, cls: 'orange' },
+                    { v: '68.5%', l: '胜率' },
+                    { v: '1,247', l: '占点数' },
+                    { v: '356', l: '救援数' }
+                ]
+            },
+            {
+                title: '⚔️ 战斗数据',
+                items: [
+                    { v: '0.85', l: '每分钟击败', primary: true },
+                    { v: '847', l: '击败干员' },
+                    { v: '32.5%', l: '命中率' },
+                    { v: '28.3%', l: '精确击败率' }
+                ]
+            },
+            {
+                title: '🚗 载具数据',
+                items: [
+                    { v: '18.5h', l: '驾驶载具时长', primary: true, cls: 'green' },
+                    { v: '127', l: '使用载具击败' },
+                    { v: '458K', l: '对载具造成伤害' },
+                    { v: '89', l: '摧毁载具' }
+                ]
+            }
+        ],
+        radar: [
+            { name: '进攻', recent: 84, avg: 78, labelR: '84', labelA: '78', desc: '综合每分钟击败、突破与压制能力' },
+            { name: '得分', recent: 88, avg: 80, labelR: '88', labelA: '80', desc: '综合分均得分（SPM）与场均贡献分' },
+            { name: '生存', recent: 69, avg: 72, labelR: '69', labelA: '72', desc: '综合战损比（KD）与连续存活表现' },
+            { name: '占点', recent: 76, avg: 71, labelR: '76', labelA: '71', desc: '综合据点占领、防守与目标推进贡献' },
+            { name: '支援', recent: 74, avg: 68, labelR: '74', labelA: '68', desc: '综合救援、补给、侦查与载具协同' }
+        ],
+        recentGroups: [
+            {
+                date: '02-03', count: '5 场', w: 3, l: 2,
+                items: [
+                    { win: false, tag: '失败', op: '威龙', map: '全面战场 | 临界点-攻防', time: '02-03 10:52', val: '🏆 1,850', kills: '💀 24' },
+                    { win: true,  tag: '胜利', op: '骇爪', map: '全面战场 | 风暴眼-攻防', time: '02-03 10:30', val: '🏆 3,520', kills: '💀 31' },
+                    { win: false, tag: '失败', op: '威龙', map: '全面战场 | 幻影要塞-攻防', time: '02-03 09:45', val: '🏆 1,280', neg: true, kills: '💀 16' },
+                    { win: true,  tag: '胜利', op: '骇爪', map: '全面战场 | 贯穿-攻防', time: '02-03 09:10', val: '🏆 4,100', kills: '💀 36' },
+                    { win: true,  tag: '胜利', op: '暗刃', map: '全面战场 | 攀升-攻防', time: '02-03 08:38', val: '🏆 2,950', kills: '💀 28' }
+                ]
+            },
+            {
+                date: '02-02', count: '3 场', w: 2, l: 1,
+                items: [
+                    { win: true,  tag: '胜利', op: '骇爪', map: '全面战场 | 断轨-攻防', time: '02-02 22:15', val: '🏆 3,890', kills: '💀 34' },
+                    { win: false, tag: '失败', op: '威龙', map: '全面战场 | 堑壕战-攻防', time: '02-02 21:40', val: '🏆 1,640', neg: true, kills: '💀 19' },
+                    { win: true,  tag: '胜利', op: '暗刃', map: '全面战场 | 风暴眼-攻防', time: '02-02 20:55', val: '🏆 4,680', kills: '💀 42' }
+                ]
+            }
+        ],
+        mapFilters: ['全部玩法', '攻防', '占领', '闪击'],
+        mapCols: [
+            { key: 'name', label: '战场地图' },
+            { key: 'matches', label: '场次' },
+            { key: 'winRate', label: '胜率' },
+            { key: 'kd', label: '战损比' },
+            { key: 'avgKills', label: '场均击败' },
+            { key: 'avgScore', label: '场均得分' }
+        ],
+        mapRows: [
+            { name: '攀升',   diff: '攻防', x: 24, y: 28, matches: 138, winRate: 71.7, kd: 2.34, avgKills: 26.4, avgScore: 19840, pos: true },
+            { name: '临界点', diff: '攻防', x: 72, y: 28, matches: 112, winRate: 67.9, kd: 2.12, avgKills: 24.1, avgScore: 18620, pos: true },
+            { name: '风暴眼', diff: '占领', x: 22, y: 70, matches: 98,  winRate: 69.4, kd: 2.25, avgKills: 25.0, avgScore: 19100, pos: true },
+            { name: '贯穿',   diff: '占领', x: 52, y: 72, matches: 94,  winRate: 63.8, kd: 1.98, avgKills: 22.8, avgScore: 17240, pos: true },
+            { name: '堑壕战', diff: '闪击', x: 82, y: 66, matches: 84,  winRate: 46.5, kd: 1.76, avgKills: 21.2, avgScore: 15980, neg: true }
+        ],
+        opCols: [
+            { key: 'name', label: '干员' },
+            { key: 'matches', label: '场次' },
+            { key: 'kills', label: '总击败' },
+            { key: 'kd', label: '战损比' },
+            { key: 'avgScore', label: '场均得分' },
+            { key: 'winRate', label: '胜率' }
+        ],
+        opRows: [
+            { name: '红狼', role: '突击', matches: 188, kills: 4620, kd: 2.42, avgScore: 19650, winRate: 72.3 },
+            { name: '威龙', role: '突击', matches: 144, kills: 3480, kd: 2.26, avgScore: 18420, winRate: 66.7 },
+            { name: '蜂医', role: '支援', matches: 96,  kills: 1680, kd: 1.68, avgScore: 21340, winRate: 70.8 },
+            { name: '露娜', role: '侦查', matches: 62,  kills: 1490, kd: 2.18, avgScore: 17120, winRate: 64.5 },
+            { name: '牧羊人', role: '工程', matches: 36, kills: 780,  kd: 1.82, avgScore: 16480, winRate: 61.1 }
+        ],
+        gunRows: [
+            { name: 'M4A1',  type: '突击步枪', matches: 176, kills: 4328, acc: 31.4, avgKills: 24.6, rate: 70.5 },
+            { name: 'K416',  type: '突击步枪', matches: 132, kills: 3010, acc: 33.1, avgKills: 22.8, rate: 68.2 },
+            { name: 'PKM',   type: '机枪',     matches: 86,  kills: 1840, acc: 26.8, avgKills: 21.4, rate: 66.3 },
+            { name: 'SR-25', type: '射手步枪', matches: 74,  kills: 1420, acc: 41.2, avgKills: 19.2, rate: 67.6 }
+        ],
+        gunRateLabel: '胜率'
+    },
+
+    baopo: {
+        name: '爆破模式',
+        opTag: 'NEW 补齐作战数据',
+        rank: { icon: '💣', tier: '铂金 II', peak: '钻石 IV', peakSeason: 'S7' },
+        statsMeta: '总计 148 场对局',
+        twoCols: true,
+        statsCols: [
+            {
+                title: '🏆 战绩表现',
+                items: [
+                    { v: '56.8%', l: '综合胜率', primary: true, cls: 'orange' },
+                    { v: '148', l: '总场数' },
+                    { v: '84', l: '胜场数' }
+                ]
+            },
+            {
+                title: '⚔️ 战斗数据',
+                items: [
+                    { v: '1.88', l: 'KDA', primary: true },
+                    { v: '14.6', l: '局均击败' },
+                    { v: '4.2', l: '局均助攻' }
+                ]
+            }
+        ],
+        radar: [
+            { name: '回合击杀', recent: 78, avg: 68, labelR: '0.88', labelA: '0.76', desc: '平均每回合击败敌方干员数（KPR）' },
+            { name: '有效贡献', recent: 82, avg: 74, labelR: '78.4%', labelA: '74.2%', desc: '击杀、助攻、存活或换人回合占比（KAST）' },
+            { name: '场均首杀', recent: 74, avg: 62, labelR: '2.1', labelA: '1.86', desc: '每场对局拿到回合首个击败的平均次数' },
+            { name: '回合伤害', recent: 86, avg: 79, labelR: '172', labelA: '158', desc: '平均每回合对敌方造成的总伤害（ADR）' },
+            { name: '多杀率',   recent: 72, avg: 66, labelR: '24.6%', labelA: '21.8%', desc: '单回合完成双杀及以上的回合占比' }
+        ],
+        hitParts: [
+            { part: '头部', pct: 34.6, count: 428, head: true },
+            { part: '胸部', pct: 41.2, count: 510 },
+            { part: '腹部', pct: 12.8, count: 158 },
+            { part: '手臂', pct: 7.4,  count: 92 },
+            { part: '腿部', pct: 4.0,  count: 50 }
+        ],
+        baopoExtra: [
+            { k: '场均评分', v: '187' },
+            { k: 'MVP / SVP', v: '19 / 11' },
+            { k: '安放 / 拆除', v: '94 / 38' },
+            { k: '双/三/四杀', v: '62 / 14 / 3' }
+        ],
+        recentGroups: [
+            {
+                date: '02-03', count: '4 场', w: 3, l: 1,
+                items: [
+                    { win: true,  tag: '胜利 13:9',  op: '骇爪', map: '黑潮爆破 | 零号大坝·爆破', time: '02-03 21:40', val: '22/13/5', kills: 'MVP · 196分' },
+                    { win: false, tag: '失败 10:13', op: '威龙', map: '黑潮爆破 | 航天发射场',   time: '02-03 20:55', val: '17/16/3', neg: true, kills: 'SVP · 178分' },
+                    { win: true,  tag: '胜利 13:7',  op: '露娜', map: '黑潮爆破 | 巴克什·古城',   time: '02-03 20:10', val: '19/11/6', kills: 'ADR 174' },
+                    { win: true,  tag: '胜利 13:11', op: '骇爪', map: '黑潮爆破 | 黑潮港口',     time: '02-03 19:20', val: '24/15/4', kills: 'MVP · 204分' }
+                ]
+            },
+            {
+                date: '02-02', count: '3 场', w: 2, l: 1,
+                items: [
+                    { win: true,  tag: '胜利 13:8',  op: '威龙', map: '黑潮爆破 | 零号大坝·爆破', time: '02-02 22:30', val: '18/10/5', kills: 'ADR 168' },
+                    { win: false, tag: '失败 8:13',  op: '蜂医', map: '黑潮爆破 | 巴克什·古城',   time: '02-02 21:45', val: '11/15/7', neg: true, kills: 'ADR 132' },
+                    { win: true,  tag: '胜利 13:6',  op: '骇爪', map: '黑潮爆破 | 航天发射场',   time: '02-02 20:50', val: '21/9/3',  kills: 'MVP · 212分' }
+                ]
+            }
+        ],
+        mapFilters: ['全部地图', '进攻优势', '防守优势'],
+        mapCols: [
+            { key: 'name', label: '爆破地图' },
+            { key: 'matches', label: '场次' },
+            { key: 'winRate', label: '总胜率' },
+            { key: 'atkRate', label: '进攻胜率' },
+            { key: 'defRate', label: '防守胜率' },
+            { key: 'adr', label: '回合伤害' }
+        ],
+        mapRows: [
+            { name: '零号大坝·爆破', diff: '防守优势', x: 26, y: 30, matches: 48, winRate: 60.4, atkRate: 56.2, defRate: 64.5, adr: 168.4, pos: true },
+            { name: '巴克什·古城',   diff: '防守优势', x: 74, y: 30, matches: 42, winRate: 54.8, atkRate: 52.1, defRate: 57.4, adr: 155.2, pos: true },
+            { name: '航天发射场',    diff: '进攻优势', x: 30, y: 70, matches: 34, winRate: 48.2, atkRate: 54.0, defRate: 42.4, adr: 149.6, neg: true },
+            { name: '黑潮港口',      diff: '防守优势', x: 72, y: 68, matches: 24, winRate: 58.3, atkRate: 55.5, defRate: 61.1, adr: 161.0, pos: true }
+        ],
+        opCols: [
+            { key: 'name', label: '干员' },
+            { key: 'matches', label: '场次' },
+            { key: 'winRate', label: '胜率' },
+            { key: 'kd', label: 'KD' },
+            { key: 'adr', label: '回合伤害' },
+            { key: 'fk', label: '场均首杀' }
+        ],
+        opRows: [
+            { name: '骇爪', role: '侦查', matches: 58, winRate: 60.3, kd: 1.52, adr: 166.2, fk: 2.12 },
+            { name: '威龙', role: '突击', matches: 46, winRate: 54.3, kd: 1.38, adr: 158.4, fk: 1.94 },
+            { name: '露娜', role: '侦查', matches: 28, winRate: 57.1, kd: 1.41, adr: 151.0, fk: 1.48 },
+            { name: '蜂医', role: '支援', matches: 16, winRate: 50.0, kd: 1.18, adr: 136.5, fk: 0.92 }
+        ],
+        gunRows: [
+            { name: 'AKM',  type: '突击步枪', matches: 64, kills: 742, acc: 38.4, avgKills: 11.6, rate: 59.4 },
+            { name: 'K416', type: '突击步枪', matches: 52, kills: 584, acc: 33.1, avgKills: 11.2, rate: 55.8 },
+            { name: 'MP5',  type: '冲锋枪',   matches: 30, kills: 298, acc: 30.2, avgKills: 9.9,  rate: 53.3 },
+            { name: 'AWM',  type: '狙击枪',   matches: 22, kills: 246, acc: 52.0, avgKills: 11.2, rate: 63.6 }
+        ],
+        gunRateLabel: '胜率'
+    }
+};
+
+let currentMode = 'fenghuo';
+let opRoleFilter = '全部';
+let gunTypeFilter = '全部';
+let mapFilter = '全部';
+let selectedMapName = null;
+let sortState = { map: { key: null, asc: false }, op: { key: null, asc: false }, gun: { key: null, asc: false } };
+
+const $ = id => document.getElementById(id);
+
+function showRadarTip(idx) {
+    const d = DATA[currentMode].radar[idx];
+    if (!d) return;
+    const diff = d.recent - d.avg;
+    const up = diff >= 0;
+    const tip = $('radarTooltip');
+    tip.innerHTML = `
+        <div class="rt-head">
+            <span class="rt-title">${d.name}</span>
+            <span class="rt-diff ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} 较赛季 ${up ? '+' : ''}${diff}</span>
+        </div>
+        <div class="rt-vals">
+            <span>近10局 <b style="color:var(--brand)">${d.labelR}</b></span>
+            <span>赛季平均 <b>${d.labelA}</b></span>
+        </div>
+        <div class="rt-desc">${d.desc}</div>
+    `;
+    tip.classList.add('show');
+}
+function hideRadarTip() {
+    $('radarTooltip').classList.remove('show');
+}
+
+function renderRadarSVG(dims) {
+    const cx = 125, cy = 108, R = 70;
+    const n = dims.length;
+    const pt = (i, r) => {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    };
+    let grid = '', axes = '', labels = '', hitAreas = '';
+    [0.25, 0.5, 0.75, 1].forEach(lvl => {
+        grid += `<polygon points="${dims.map((_, i) => pt(i, R * lvl).join(',')).join(' ')}" fill="none" stroke="rgba(84,112,118,0.42)" stroke-width="1"/>`;
+    });
+    dims.forEach((d, i) => {
+        const [x, y] = pt(i, R);
+        axes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(84,112,118,0.35)" stroke-width="1"/>`;
+        const [lx, ly] = pt(i, R + 22);
+        labels += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" fill="rgba(255,255,255,0.84)" font-size="11" font-weight="600" class="radar-hit-target" onmouseenter="showRadarTip(${i})" onmouseleave="hideRadarTip()">${d.name}</text>`;
+        const [rx, ry] = pt(i, R * (d.recent / 100));
+        hitAreas += `
+            <circle cx="${rx}" cy="${ry}" r="4" fill="#24f4b2"/>
+            <circle cx="${rx}" cy="${ry}" r="16" fill="transparent" class="radar-hit-target" onmouseenter="showRadarTip(${i})" onmouseleave="hideRadarTip()"/>
+        `;
+    });
+    const avgPts = dims.map((d, i) => pt(i, R * (d.avg / 100)).join(',')).join(' ');
+    const recPts = dims.map((d, i) => pt(i, R * (d.recent / 100)).join(',')).join(' ');
+
+    $('radarSvg').innerHTML = `
+        ${grid}${axes}
+        <polygon points="${avgPts}" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <polygon points="${recPts}" fill="rgba(36,244,178,0.20)" stroke="#24f4b2" stroke-width="2"/>
+        ${labels}${hitAreas}
+    `;
+    hideRadarTip();
+}
+
+function renderOverview() {
+    const d = DATA[currentMode];
+    $('opTabTag').textContent = d.opTag;
+    $('opTabTag').className = currentMode === 'baopo' ? 'tag-new' : 'tag-up';
+
+    // 1. 原版段位卡（保持原样）
+    $('rankBody').innerHTML = `
+        <div class="current-rank">
+            <div class="rank-icon">${d.rank.icon}</div>
+            <div class="rank-tier">${d.rank.tier}</div>
+        </div>
+        <div class="peak-rank">
+            <span>⭐</span>
+            <div class="peak-rank-info">
+                <div class="peak-rank-label">历史最高</div>
+                <div class="peak-rank-value">${d.rank.peak}</div>
+            </div>
+            <span class="peak-rank-season">${d.rank.peakSeason}</span>
+        </div>
+    `;
+
+    // 2. 原版综合数据卡（保持原样）
+    $('statsTitle').innerHTML = `📊 ${d.name} · 综合数据 <span class="tag-orig">原版</span>`;
+    $('statsMeta').textContent = d.statsMeta;
+    $('statsColumns').className = `stats-columns ${d.twoCols ? 'two-cols' : ''}`;
+    $('statsColumns').innerHTML = d.statsCols.map(col => `
+        <div class="stats-column">
+            <div class="stats-column-header">${col.title}</div>
+            ${col.items.map(it => `
+                <div class="stat-column-item ${it.primary ? 'primary' : ''}">
+                    <div class="stat-column-value ${it.cls || ''}">${it.v}</div>
+                    <div class="stat-column-label">${it.l}</div>
+                </div>
+            `).join('')}
+        </div>
+    `).join('');
+
+    // 3. 左侧竖排：能力雷达（三模式统一，无关键局切换）
+    renderRadarSVG(d.radar);
+
+    // 4. 左侧竖排：爆破独有命中分布与专项
+    if (currentMode === 'baopo') {
+        $('baopoHitCard').style.display = 'flex';
+        $('baopoHitBody').innerHTML = `
+            ${d.hitParts.map(p => `
+                <div class="hit-row">
+                    <span class="hit-part">${p.part}</span>
+                    <div class="hit-track"><div class="hit-fill ${p.head ? 'head' : ''}" style="width:${Math.min(100, p.pct * 2)}%"></div></div>
+                    <div class="hit-num">${p.pct}% <span>(${p.count})</span></div>
+                </div>
+            `).join('')}
+            <div class="baopo-extra-grid">
+                ${d.baopoExtra.map(x => `<div class="baopo-extra-cell"><div class="k">${x.k}</div><div class="v">${x.v}</div></div>`).join('')}
+            </div>
+        `;
+    } else {
+        $('baopoHitCard').style.display = 'none';
+    }
+
+    // 5. 左侧竖排：常用配置 Top3（带真实素材缩略图）
+    const topOps = d.opRows.slice(0, 3);
+    const topGuns = d.gunRows.slice(0, 3);
+    const topMaps = d.mapRows.slice(0, 3);
+
+    $('sideTopBody').innerHTML = `
+        <div>
+            <div class="side-top-group-head">
+                <span>常用干员</span>
+                <button class="link-jump" onclick="jumpToOpSection('sec-op')">全部 ›</button>
+            </div>
+            <div class="side-top-list">
+                ${topOps.map(o => {
+                    const val = currentMode === 'fenghuo' ? o.profitText : `${o.winRate}%胜`;
+                    return `<div class="side-top-item">
+                        <div class="side-thumb-op" title="干员头像素材位">${o.name.slice(0, 1)}</div>
+                        <div class="side-top-info">
+                            <div class="side-top-name">${o.name} <span class="role-pill">${o.role}</span></div>
+                            <div class="side-top-sub">${o.matches} 场 · KD ${o.kd}</div>
+                        </div>
+                        <div class="side-top-val ${o.neg ? 'neg' : ''}">${val}</div>
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>
+        <div>
+            <div class="side-top-group-head">
+                <span>常用枪械</span>
+                <button class="link-jump" onclick="jumpToOpSection('sec-gun')">全部 ›</button>
+            </div>
+            <div class="side-top-list">
+                ${topGuns.map(g => `
+                    <div class="side-top-item">
+                        <div class="side-thumb-gun"><img src="${ASSETS.guns[g.name]}" alt="${g.name}"></div>
+                        <div class="side-top-info">
+                            <div class="side-top-name">${g.name}</div>
+                            <div class="side-top-sub">${g.matches} 场 · 命中 ${g.acc}%</div>
+                        </div>
+                        <div class="side-top-val">${g.avgKills} <span style="font-size:0.6rem;color:var(--txt3)">杀/局</span></div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+        <div>
+            <div class="side-top-group-head">
+                <span>常玩地图</span>
+                <button class="link-jump" onclick="jumpToOpSection('sec-map')">全部 ›</button>
+            </div>
+            <div class="side-top-list">
+                ${topMaps.map((m, idx) => {
+                    const val = currentMode === 'fenghuo' ? m.profitText : `${m.winRate}%胜`;
+                    return `<div class="side-top-item">
+                        <div class="side-thumb-map">0${idx + 1}</div>
+                        <div class="side-top-info">
+                            <div class="side-top-name">${m.name}</div>
+                            <div class="side-top-sub">${m.matches} 场 · ${m.diff}</div>
+                        </div>
+                        <div class="side-top-val ${m.neg ? 'neg' : ''}">${val}</div>
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>
+    `;
+
+    // 6. 右侧主栏：原版最近对局
+    $('recentMatchesBody').innerHTML = d.recentGroups.map(g => `
+        <div class="date-group">
+            <div class="date-group-head">
+                <span class="date-label">${g.date}</span>
+                <span class="date-count">${g.count}</span>
+                <span class="date-wl"><span class="w">${g.w}W</span><span class="sep">/</span><span class="l">${g.l}L</span></span>
+            </div>
+            <div class="battle-record-list">
+                ${g.items.map(it => `
+                    <div class="battle-record-item">
+                        <div class="battle-avatar">${it.op.slice(0, 1)}</div>
+                        <div class="battle-info">
+                            <div class="battle-status">
+                                <span class="battle-tag ${it.win ? 'win' : 'lose'}">${it.tag}</span>
+                                <span class="battle-op">${it.op}</span>
+                            </div>
+                            <div class="battle-map">${it.map}</div>
+                            <div class="battle-time">${it.time}</div>
+                        </div>
+                        <div class="battle-result">
+                            <div class="battle-profit ${it.neg ? 'neg' : ''}">${it.val}</div>
+                            <div class="battle-kills">${it.kills}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `).join('') + `<button class="view-all-btn" onclick="switchSubTab('matches')">查看全部对局</button>`;
+}
+
+function sortRows(rows, tableKey) {
+    const st = sortState[tableKey];
+    if (!st.key) return rows;
+    return [...rows].sort((a, b) => {
+        const av = a[st.key], bv = b[st.key];
+        if (typeof av === 'string') return st.asc ? av.localeCompare(bv) : bv.localeCompare(av);
+        return st.asc ? av - bv : bv - av;
+    });
+}
+
+function renderOperational() {
+    const d = DATA[currentMode];
+
+    // 1. 地图数据：仅烽火复用原版标点大看板；战场 & 爆破改为「地图缩略图 + 表格」
+    $('mapFilters').innerHTML = d.mapFilters.map((f, idx) => {
+        const active = (mapFilter === '全部' && idx === 0) || mapFilter === f;
+        return `<button class="chip ${active ? 'active' : ''}" onclick="setMapFilter('${idx === 0 ? '全部' : f}')">${f}</button>`;
+    }).join('');
+
+    let mRows = d.mapRows.filter(r => mapFilter === '全部' || r.diff === mapFilter);
+    mRows = sortRows(mRows, 'map');
+
+    if (currentMode === 'fenghuo') {
+        $('mapSectionTag').textContent = '复用原版标点样式';
+        $('combatMapBoard').style.display = 'block';
+        $('combatMapBoard').innerHTML = `
+            <div class="combat-map-hud">原版 .combat-map-board 地图底图槽位（${d.name}）· 悬浮标点查看明细 / 点击联动下方榜单</div>
+            ${d.mapRows.map(m => {
+                const isSel = selectedMapName === m.name;
+                const popClass = m.y < 38 ? 'align-down' : '';
+                return `<button type="button" class="combat-map-marker ${m.neg ? 'neg' : ''} ${isSel ? 'selected' : ''}" style="left:${m.x}%;top:${m.y}%" onclick="selectMapPin('${m.name}')">
+                    <span class="combat-marker-dot"></span>
+                    <span class="combat-marker-label">${m.name}<b>${m.profitText}</b></span>
+                    <span class="combat-map-popover ${popClass}">
+                        <strong>${m.name} · ${m.diff}</strong>
+                        <span>对局数<em>${m.matches}</em></span>
+                        <span>净收益<em class="${m.neg ? 'neg' : 'pos'}">${m.profitText}</em></span>
+                        <span>撤离率<em>${m.extract}%</em></span>
+                        <span>战损比<em>${m.kd}</em></span>
+                    </span>
+                </button>`;
+            }).join('')}
+        `;
+    } else {
+        $('mapSectionTag').textContent = '地图图片 + 表格展示';
+        $('combatMapBoard').style.display = 'none';
+        $('combatMapBoard').innerHTML = '';
+    }
+
+    $('mapTable').innerHTML = `
+        <thead>
+            <tr>
+                ${d.mapCols.map(c => {
+                    const isS = sortState.map.key === c.key;
+                    return `<th class="${isS ? 'sorted' : ''}" onclick="toggleSort('map','${c.key}')">${c.label}<span class="sort-ind">${isS ? (sortState.map.asc ? '▲' : '▼') : '⇅'}</span></th>`;
+                }).join('')}
+            </tr>
+        </thead>
+        <tbody>
+            ${mRows.map(r => {
+                const hl = selectedMapName === r.name ? 'hl' : '';
+                if (currentMode === 'fenghuo') {
+                    return `<tr class="${hl}">
+                        <td>${r.name} <span class="role-pill">${r.diff}</span></td>
+                        <td>${r.matches}</td><td>${r.share}%</td>
+                        <td class="${r.pos ? 'val-pos' : 'val-neg'}">${r.profitText}</td>
+                        <td>${r.extract}%</td><td>${r.kd}</td>
+                    </tr>`;
+                } else if (currentMode === 'zhanchang') {
+                    return `<tr>
+                        <td><span class="entity-cell"><span class="tbl-map-thumb" title="战场地图素材位">MAP IMG</span><span>${r.name} <span class="role-pill">${r.diff}</span></span></span></td>
+                        <td>${r.matches}</td>
+                        <td class="${r.neg ? 'val-neg' : 'val-pos'}">${r.winRate}%</td>
+                        <td>${r.kd}</td><td>${r.avgKills}</td><td>${r.avgScore.toLocaleString()}</td>
+                    </tr>`;
+                } else {
+                    return `<tr>
+                        <td><span class="entity-cell"><span class="tbl-map-thumb" title="爆破地图素材位">MAP IMG</span><span>${r.name} <span class="role-pill">${r.diff}</span></span></span></td>
+                        <td>${r.matches}</td>
+                        <td class="${r.neg ? 'val-neg' : 'val-pos'}">${r.winRate}%</td>
+                        <td>${r.atkRate}%</td><td>${r.defRate}%</td><td>${r.adr}</td>
+                    </tr>`;
+                }
+            }).join('')}
+        </tbody>
+    `;
+
+    // 2. 干员数据：Top3 立绘视觉卡 + 带头像表
+    const roles = ['全部', '突击', '侦查', '支援', '工程'];
+    $('opFilters').innerHTML = roles.map(r =>
+        `<button class="chip ${opRoleFilter === r ? 'active' : ''}" onclick="setOpRole('${r}')">${r}</button>`
+    ).join('');
+
+    let oRows = d.opRows.filter(r => opRoleFilter === '全部' || r.role === opRoleFilter);
+    oRows = sortRows(oRows, 'op');
+
+    $('opShowcase').innerHTML = d.opRows.slice(0, 3).map((o, i) => {
+        const k1 = currentMode === 'fenghuo' ? '净收益' : '胜率';
+        const v1 = currentMode === 'fenghuo' ? o.profitText : `${o.winRate}%`;
+        const k2 = currentMode === 'fenghuo' ? '撤离率' : (currentMode === 'zhanchang' ? '场均得分' : '回合伤害');
+        const v2 = currentMode === 'fenghuo' ? `${o.extract}%` : (currentMode === 'zhanchang' ? o.avgScore.toLocaleString() : o.adr);
+        return `
+        <div class="op-hero-card ${i === 0 ? 'top1' : ''}">
+            <div class="op-hero-img-wrap">
+                <span class="op-hero-rank">TOP ${i + 1}</span>
+                <span class="op-slot-code">${ASSETS.opCodes[o.name] || 'OP'}</span>
+                <span class="op-slot-hint">干员立绘位</span>
+            </div>
+            <div class="op-hero-info">
+                <div>
+                    <div class="op-hero-name-row">
+                        <span class="op-hero-name">${o.name}</span>
+                        <span class="role-pill">${o.role}</span>
+                    </div>
+                    <div style="font-size:0.68rem;color:var(--txt3);margin-top:2px;">${o.matches} 场 · KD ${o.kd}</div>
+                </div>
+                <div class="op-hero-stats">
+                    <div class="op-hero-stat"><div class="k">${k1}</div><div class="v">${v1}</div></div>
+                    <div class="op-hero-stat"><div class="k">${k2}</div><div class="v plain">${v2}</div></div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+
+    $('opTable').innerHTML = `
+        <thead>
+            <tr>
+                ${d.opCols.map(c => {
+                    const isS = sortState.op.key === c.key;
+                    return `<th class="${isS ? 'sorted' : ''}" onclick="toggleSort('op','${c.key}')">${c.label}<span class="sort-ind">${isS ? (sortState.op.asc ? '▲' : '▼') : '⇅'}</span></th>`;
+                }).join('')}
+            </tr>
+        </thead>
+        <tbody>
+            ${oRows.map(r => {
+                const headCell = `<td><span class="entity-cell"><span class="tbl-op-avatar" title="干员头像素材位">${r.name.slice(0, 1)}</span>${r.name}<span class="role-pill">${r.role}</span></span></td>`;
+                if (currentMode === 'fenghuo') {
+                    return `<tr>${headCell}<td>${r.matches}</td><td>${r.extract}%</td><td class="${r.pos ? 'val-pos' : 'val-neg'}">${r.profitText}</td><td>${r.kd}</td><td>${r.pl}</td></tr>`;
+                } else if (currentMode === 'zhanchang') {
+                    return `<tr>${headCell}<td>${r.matches}</td><td>${r.kills.toLocaleString()}</td><td>${r.kd}</td><td>${r.avgScore.toLocaleString()}</td><td class="val-pos">${r.winRate}%</td></tr>`;
+                } else {
+                    return `<tr>${headCell}<td>${r.matches}</td><td class="val-pos">${r.winRate}%</td><td>${r.kd}</td><td>${r.adr}</td><td>${r.fk}</td></tr>`;
+                }
+            }).join('')}
+        </tbody>
+    `;
+
+    // 3. 枪械数据：Top3 高清实机枪械展台 + 带实机图明细表
+    const gTypes = ['全部', ...new Set(d.gunRows.map(g => g.type))];
+    $('gunFilters').innerHTML = gTypes.map(t =>
+        `<button class="chip ${gunTypeFilter === t ? 'active' : ''}" onclick="setGunType('${t}')">${t}</button>`
+    ).join('');
+
+    $('gunShowcase').innerHTML = d.gunRows.slice(0, 3).map((g, i) => `
+        <div class="gun-hero-card ${i === 0 ? 'top1' : ''}">
+            <div class="gun-hero-top">
+                <span class="gun-hero-name">${g.name}</span>
+                <span class="role-pill">TOP ${i + 1} · ${g.type}</span>
+            </div>
+            <div class="gun-stage">
+                <img src="${ASSETS.guns[g.name]}" alt="${g.name}">
+            </div>
+            <div class="gun-hero-metrics">
+                <div><div class="k">场次</div><div class="v">${g.matches}</div></div>
+                <div><div class="k">命中率</div><div class="v hi">${g.acc}%</div></div>
+                <div><div class="k">场均击败</div><div class="v">${g.avgKills}</div></div>
+            </div>
+        </div>
+    `).join('');
+
+    const gunCols = [
+        { key: 'name', label: '枪械' },
+        { key: 'matches', label: '场次' },
+        { key: 'kills', label: '击败数' },
+        { key: 'acc', label: '命中率' },
+        { key: 'avgKills', label: '场均击败' },
+        { key: 'rate', label: d.gunRateLabel }
+    ];
+    let gRows = d.gunRows.filter(r => gunTypeFilter === '全部' || r.type === gunTypeFilter);
+    gRows = sortRows(gRows, 'gun');
+
+    $('gunTable').innerHTML = `
+        <thead>
+            <tr>
+                ${gunCols.map(c => {
+                    const isS = sortState.gun.key === c.key;
+                    return `<th class="${isS ? 'sorted' : ''}" onclick="toggleSort('gun','${c.key}')">${c.label}<span class="sort-ind">${isS ? (sortState.gun.asc ? '▲' : '▼') : '⇅'}</span></th>`;
+                }).join('')}
+            </tr>
+        </thead>
+        <tbody>
+            ${gRows.map(r => `<tr>
+                <td><span class="entity-cell"><span class="tbl-gun-thumb"><img src="${ASSETS.guns[r.name]}" alt="${r.name}"></span>${r.name}<span class="role-pill">${r.type}</span></span></td>
+                <td>${r.matches}</td>
+                <td>${r.kills.toLocaleString()}</td>
+                <td class="val-pos">${r.acc}%</td>
+                <td>${r.avgKills}</td>
+                <td>${r.rate}%</td>
+            </tr>`).join('')}
+        </tbody>
+    `;
+}
+
+function renderAll() { renderOverview(); renderOperational(); }
+
+function switchSubTab(tab) {
+    document.querySelectorAll('#subTabs .profile-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${tab}`));
+}
+
+window.jumpToOpSection = function(secId) {
+    switchSubTab('operational');
+    setTimeout(() => { const el = $(secId); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+};
+window.showRadarTip = showRadarTip;
+window.hideRadarTip = hideRadarTip;
+window.setMapFilter = function(v) { mapFilter = v; renderOperational(); };
+window.setOpRole = function(v) { opRoleFilter = v; renderOperational(); };
+window.setGunType = function(v) { gunTypeFilter = v; renderOperational(); };
+window.selectMapPin = function(name) { selectedMapName = selectedMapName === name ? null : name; renderOperational(); };
+window.toggleSort = function(tableKey, colKey) {
+    const st = sortState[tableKey];
+    if (st.key === colKey) st.asc = !st.asc;
+    else { st.key = colKey; st.asc = false; }
+    renderOperational();
+};
+
+$('modeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.game-mode-tab');
+    if (!btn) return;
+    currentMode = btn.dataset.mode;
+    opRoleFilter = '全部'; gunTypeFilter = '全部'; mapFilter = '全部'; selectedMapName = null;
+    sortState = { map: { key: null, asc: false }, op: { key: null, asc: false }, gun: { key: null, asc: false } };
+    document.querySelectorAll('#modeTabs .game-mode-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderAll();
+});
+
+$('subTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.profile-tab');
+    if (!btn) return;
+    switchSubTab(btn.dataset.tab);
+});
+
+$('seasonSelect').addEventListener('change', e => {
+    const label = e.target.options[e.target.selectedIndex].text;
+    $('rankSeason').textContent = label;
+    $('profileMeta').innerHTML = `<span>🎯 等级 56</span><span>⏱️ 总游戏时长 328h</span><span>📊 ${label}</span>`;
+});
+
+renderAll();
+</script>
+</body>
+</html>
