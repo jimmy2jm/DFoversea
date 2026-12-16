@@ -1544,7 +1544,7 @@
 
 .home-bp-card {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 16px;
     align-items: center;
     padding: 12px;
@@ -1639,63 +1639,6 @@
     letter-spacing: 0.02em;
     color: var(--tp-green);
     text-shadow: 0 0 10px rgba(36, 244, 178, 0.24);
-}
-
-/* 4 个级别概览：每格只展示级别、数量和代表枪械 */
-.home-bp-tiers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    min-width: 0;
-}
-
-.home-bp-tier {
-    min-width: 0;
-    padding: 6px 8px;
-    background: rgba(6, 18, 20, 0.55);
-    border: 1px solid rgba(42, 72, 78, 0.65);
-}
-
-.home-bp-tier-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.68rem;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: 0.03em;
-    color: rgba(255, 255, 255, 0.82);
-}
-
-.home-bp-tier-mark {
-    width: 6px;
-    height: 6px;
-    flex: none;
-    background: var(--tp-green);
-    transform: rotate(45deg);
-}
-
-.home-bp-tier-mark.t-pistol { background: rgba(255, 255, 255, 0.45); }
-.home-bp-tier-mark.t-standard { background: #5dade2; }
-.home-bp-tier-mark.t-elite { background: #a78bfa; }
-.home-bp-tier-mark.t-special { background: #f39c12; }
-
-.home-bp-tier-count {
-    margin-left: auto;
-    font-family: 'Orbitron', monospace;
-    font-size: 0.54rem;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.34);
-}
-
-.home-bp-tier-sample {
-    margin-top: 3px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.64rem;
-    line-height: 1.35;
-    color: rgba(255, 255, 255, 0.44);
 }
 
 .home-bp-actions {
@@ -3183,10 +3126,6 @@
     .home-bp-card {
         grid-template-columns: 1fr;
         gap: 10px;
-    }
-
-    .home-bp-tiers {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .home-bp-actions {
