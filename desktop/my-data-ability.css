@@ -1,0 +1,1038 @@
+/* ============================================
+   我的数据 · 能力增强模块
+   所有选择器以 .mda- 前缀隔离，避免影响原版页面样式
+   ============================================ */
+
+.mda-scope {
+    --mda-brand: #24f4b2;
+    --mda-brand-soft: rgba(36, 244, 178, 0.16);
+    --mda-brand-line: rgba(36, 244, 178, 0.42);
+    --mda-brand-glow: 0 0 12px rgba(36, 244, 178, 0.24);
+    --mda-panel: rgba(18, 38, 42, 0.9);
+    --mda-panel-head: rgba(92, 112, 114, 0.48);
+    --mda-sub: rgba(6, 18, 20, 0.66);
+    --mda-border: rgba(84, 112, 118, 0.52);
+    --mda-border-sub: rgba(42, 72, 78, 0.75);
+    --mda-border-light: rgba(84, 112, 118, 0.28);
+    --mda-txt: rgba(255, 255, 255, 0.9);
+    --mda-txt2: rgba(255, 255, 255, 0.64);
+    --mda-txt3: rgba(255, 255, 255, 0.42);
+    --mda-orange: #fb923c;
+    --mda-red: #ff5d6c;
+    --mda-amber: #f7b955;
+}
+
+.mda-scope,
+.mda-scope * {
+    box-sizing: border-box;
+    border-radius: 0;
+}
+
+.mda-scope button {
+    font-family: inherit;
+}
+
+.mda-scope h3 {
+    margin: 0;
+}
+
+/* ===== 赛季筛选（置于模式内 profile-tabs 右侧） ===== */
+.mda-season-filter {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.42);
+    white-space: nowrap;
+}
+
+.mda-season-select {
+    height: 28px;
+    background: rgba(6, 18, 20, 0.66);
+    border: 1px solid rgba(42, 72, 78, 0.75);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0 10px;
+    cursor: pointer;
+    outline: none;
+    border-radius: 0;
+}
+
+.mda-season-select:focus {
+    border-color: #24f4b2;
+}
+
+.mda-season-select option {
+    background: #0c1f22;
+    color: #fff;
+}
+
+/* ===== 总览：Row2 左能力侧栏 + 右原版最近对局 ===== */
+.mda-overview-row-2 {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    margin-top: 1.5rem;
+}
+
+.mda-recent-col {
+    min-width: 0;
+}
+
+.mda-overview-row-2 .recent-matches-card.recent-matches-full {
+    margin-top: 0;
+    width: 100%;
+}
+
+.mda-ability-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+/* ===== 侧栏面板 ===== */
+.mda-panel {
+    background: var(--mda-panel);
+    border: 1px solid var(--mda-border);
+    display: flex;
+    flex-direction: column;
+}
+
+.mda-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 14px;
+    background: var(--mda-panel-head);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mda-card-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--mda-txt);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.mda-card-meta {
+    font-size: 0.72rem;
+    color: var(--mda-txt2);
+}
+
+.mda-link-jump {
+    font-size: 0.72rem;
+    color: var(--mda-brand);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    padding: 0;
+}
+
+.mda-link-jump:hover {
+    text-decoration: underline;
+}
+
+/* ===== 能力雷达 ===== */
+.mda-side-radar-body {
+    position: relative;
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.mda-radar-svg {
+    width: 100%;
+    max-width: 250px;
+    height: auto;
+    display: block;
+}
+
+.mda-radar-legend {
+    display: flex;
+    gap: 14px;
+    font-size: 0.68rem;
+    color: var(--mda-txt2);
+}
+
+.mda-legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+.mda-radar-hint {
+    font-size: 0.66rem;
+    color: var(--mda-txt3);
+}
+
+.mda-radar-hit-target {
+    cursor: pointer;
+}
+
+.mda-radar-tooltip {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    background: rgba(6, 15, 18, 0.96);
+    border: 1px solid var(--mda-brand-line);
+    padding: 8px 10px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 15;
+}
+
+.mda-radar-tooltip.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.mda-rt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.mda-rt-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--mda-txt);
+}
+
+.mda-rt-diff {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.mda-rt-diff.up { color: var(--mda-brand); }
+.mda-rt-diff.dn { color: var(--mda-red); }
+
+.mda-rt-vals {
+    display: flex;
+    gap: 12px;
+    font-size: 0.7rem;
+    color: var(--mda-txt2);
+    margin-bottom: 3px;
+}
+
+.mda-rt-vals b {
+    font-family: 'Orbitron', monospace;
+    color: var(--mda-txt);
+}
+
+.mda-rt-vals b.hi { color: var(--mda-brand); }
+
+.mda-rt-desc {
+    font-size: 0.66rem;
+    color: var(--mda-txt3);
+    line-height: 1.4;
+}
+
+/* ===== 爆破命中分布与专项 ===== */
+.mda-side-hit-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mda-hit-row {
+    display: grid;
+    grid-template-columns: 38px 1fr 78px;
+    align-items: center;
+    gap: 8px;
+}
+
+.mda-hit-part {
+    font-size: 0.72rem;
+    color: var(--mda-txt2);
+    font-weight: 600;
+}
+
+.mda-hit-track {
+    height: 8px;
+    background: var(--mda-sub);
+    border: 1px solid var(--mda-border-sub);
+}
+
+.mda-hit-fill {
+    height: 100%;
+    background: linear-gradient(90deg, rgba(36, 244, 178, 0.5), var(--mda-brand));
+}
+
+.mda-hit-fill.head {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.mda-hit-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    text-align: right;
+}
+
+.mda-hit-num span {
+    color: var(--mda-txt3);
+    font-size: 0.62rem;
+}
+
+.mda-baopo-extra-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mda-border-light);
+}
+
+.mda-baopo-extra-cell {
+    background: var(--mda-sub);
+    border: 1px solid var(--mda-border-sub);
+    padding: 6px 8px;
+}
+
+.mda-baopo-extra-cell .k {
+    font-size: 0.64rem;
+    color: var(--mda-txt3);
+}
+
+.mda-baopo-extra-cell .v {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--mda-txt);
+    margin-top: 1px;
+}
+
+/* ===== 常用配置 Top3 ===== */
+.mda-side-top-body {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mda-side-top-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--mda-txt2);
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.mda-side-top-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mda-side-top-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--mda-sub);
+    border: 1px solid var(--mda-border-sub);
+    padding: 6px 8px;
+    transition: border-color 0.15s ease;
+}
+
+.mda-side-top-item:hover {
+    border-color: var(--mda-brand-line);
+}
+
+.mda-side-thumb-op {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 1px solid var(--mda-border-sub);
+    background: linear-gradient(135deg, rgba(36, 244, 178, 0.14), rgba(6, 18, 20, 0.9));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--mda-brand);
+}
+
+.mda-side-thumb-gun {
+    width: 56px;
+    height: 28px;
+    flex-shrink: 0;
+    background: rgba(18, 38, 42, 0.7);
+    border: 1px solid var(--mda-border-sub);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 4px;
+}
+
+.mda-side-thumb-gun img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.mda-side-thumb-map {
+    width: 34px;
+    height: 28px;
+    flex-shrink: 0;
+    border: 1px solid var(--mda-border-sub);
+    background: linear-gradient(135deg, #1b3540 0%, #0d1d24 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.62rem;
+    font-family: 'Orbitron', monospace;
+    color: var(--mda-txt2);
+}
+
+.mda-side-top-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.mda-side-top-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--mda-txt);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mda-side-top-sub {
+    font-size: 0.66rem;
+    color: var(--mda-txt3);
+}
+
+.mda-side-top-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--mda-brand);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.mda-side-top-val.neg {
+    color: var(--mda-red);
+}
+
+/* ===== 作战数据 ===== */
+.mda-operational-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.mda-op-section {
+    background: var(--mda-panel);
+    border: 1px solid var(--mda-border);
+    display: flex;
+    flex-direction: column;
+}
+
+.mda-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--mda-panel-head);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-wrap: wrap;
+}
+
+.mda-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mda-kicker {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.66rem;
+    color: var(--mda-brand);
+    letter-spacing: 0.14em;
+}
+
+.mda-title-wrap h3 {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--mda-txt);
+}
+
+.mda-chip-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.mda-chip {
+    padding: 4px 10px;
+    background: var(--mda-sub);
+    border: 1px solid var(--mda-border-sub);
+    color: var(--mda-txt2);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mda-chip:hover {
+    color: var(--mda-txt);
+}
+
+.mda-chip.active {
+    background: var(--mda-brand-soft);
+    border-color: var(--mda-brand-line);
+    color: var(--mda-brand);
+}
+
+.mda-section-body {
+    padding: 16px;
+}
+
+/* 地图标点看板（仅烽火） */
+.mda-map-board {
+    position: relative;
+    height: 360px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 255, 204, 0.26);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 18px),
+        radial-gradient(circle at 28% 28%, rgba(115, 161, 177, 0.38), transparent 25%),
+        radial-gradient(circle at 68% 20%, rgba(115, 161, 177, 0.24), transparent 20%),
+        radial-gradient(circle at 48% 66%, rgba(44, 76, 88, 0.44), transparent 32%),
+        linear-gradient(145deg, #1d3340 0%, #142632 42%, #1b1c28 72%, #101820 100%);
+    box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.45);
+    margin-bottom: 14px;
+}
+
+.mda-map-board::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+}
+
+.mda-map-board::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(18deg, transparent 0 40%, rgba(215, 82, 90, 0.08) 41% 56%, transparent 57%),
+        linear-gradient(130deg, transparent 0 48%, rgba(255, 255, 255, 0.06) 49% 51%, transparent 52%),
+        radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.08), transparent 18%);
+    pointer-events: none;
+}
+
+.mda-map-hud {
+    position: absolute;
+    top: 18px;
+    left: 22px;
+    z-index: 2;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.66rem;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.1em;
+}
+
+.mda-map-marker {
+    position: absolute;
+    z-index: 4;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--mda-txt);
+    font: inherit;
+}
+
+.mda-marker-dot {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: 0 auto 6px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    background: var(--mda-brand);
+    box-shadow: 0 0 0 5px rgba(36, 244, 178, 0.18), 0 0 18px rgba(36, 244, 178, 0.65);
+    transform: rotate(45deg);
+    transition: transform 0.15s ease;
+}
+
+.mda-map-marker.neg .mda-marker-dot {
+    background: var(--mda-red);
+    box-shadow: 0 0 0 5px rgba(255, 93, 108, 0.18), 0 0 18px rgba(255, 93, 108, 0.65);
+}
+
+.mda-map-marker:hover .mda-marker-dot,
+.mda-map-marker.selected .mda-marker-dot {
+    transform: rotate(45deg) scale(1.2);
+}
+
+.mda-marker-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    background: rgba(6, 18, 20, 0.88);
+    border: 1px solid rgba(84, 112, 118, 0.7);
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.mda-map-marker.selected .mda-marker-label {
+    border-color: var(--mda-brand);
+}
+
+.mda-marker-label b {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    color: var(--mda-brand);
+}
+
+.mda-map-marker.neg .mda-marker-label b {
+    color: var(--mda-red);
+}
+
+.mda-map-popover {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 14px);
+    width: 176px;
+    transform: translateX(-50%) translateY(6px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    background: rgba(6, 14, 18, 0.96);
+    border: 1px solid var(--mda-brand-line);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    text-align: left;
+    transition: all 0.16s ease;
+    z-index: 20;
+}
+
+.mda-map-popover.align-down {
+    bottom: auto;
+    top: calc(100% + 12px);
+}
+
+.mda-map-popover strong {
+    font-size: 0.84rem;
+    color: #fff;
+    border-bottom: 1px solid var(--mda-border-light);
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+}
+
+.mda-map-popover span {
+    font-size: 0.72rem;
+    color: var(--mda-txt2);
+    display: flex;
+    justify-content: space-between;
+}
+
+.mda-map-popover em {
+    font-style: normal;
+    font-family: 'Orbitron', monospace;
+    color: var(--mda-txt);
+    font-weight: 700;
+}
+
+.mda-map-popover em.pos { color: var(--mda-brand); }
+.mda-map-popover em.neg { color: var(--mda-red); }
+
+.mda-map-marker:hover .mda-map-popover,
+.mda-map-marker:focus .mda-map-popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* 干员 & 枪械顶部焦点卡 */
+.mda-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.mda-op-hero-card {
+    position: relative;
+    height: 118px;
+    background: linear-gradient(135deg, rgba(16, 36, 40, 0.95) 0%, rgba(6, 18, 20, 0.95) 100%);
+    border: 1px solid var(--mda-border-sub);
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    transition: border-color 0.15s ease;
+}
+
+.mda-op-hero-card:hover {
+    border-color: var(--mda-brand-line);
+}
+
+.mda-op-hero-card.top1 {
+    border-left: 3px solid var(--mda-brand);
+}
+
+.mda-op-hero-img-wrap {
+    width: 96px;
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(-45deg, rgba(36, 244, 178, 0.05) 0 6px, transparent 6px 12px),
+        linear-gradient(160deg, #163038 0%, #081518 100%);
+    border-right: 1px solid var(--mda-border-sub);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.mda-op-slot-code {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: rgba(36, 244, 178, 0.75);
+    letter-spacing: 0.08em;
+}
+
+.mda-op-slot-hint {
+    font-size: 0.6rem;
+    color: var(--mda-txt3);
+    letter-spacing: 0.04em;
+    border: 1px dashed rgba(84, 112, 118, 0.6);
+    padding: 1px 5px;
+}
+
+.mda-op-hero-rank {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 2;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    background: rgba(6, 18, 20, 0.88);
+    color: var(--mda-brand);
+    border: 1px solid var(--mda-brand-line);
+}
+
+.mda-op-hero-info {
+    flex: 1;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.mda-op-hero-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mda-op-hero-name {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--mda-txt);
+}
+
+.mda-op-hero-sub {
+    font-size: 0.68rem;
+    color: var(--mda-txt3);
+    margin-top: 2px;
+}
+
+.mda-op-hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.mda-op-hero-stat .k {
+    font-size: 0.64rem;
+    color: var(--mda-txt3);
+}
+
+.mda-op-hero-stat .v {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--mda-brand);
+}
+
+.mda-op-hero-stat .v.plain {
+    color: var(--mda-txt);
+}
+
+/* 枪械展陈卡 */
+.mda-gun-hero-card {
+    background: linear-gradient(180deg, rgba(16, 36, 40, 0.88) 0%, rgba(6, 18, 20, 0.95) 100%);
+    border: 1px solid var(--mda-border-sub);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s ease;
+}
+
+.mda-gun-hero-card:hover {
+    border-color: var(--mda-brand-line);
+}
+
+.mda-gun-hero-card.top1 {
+    border-top: 2px solid var(--mda-brand);
+}
+
+.mda-gun-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mda-gun-hero-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--mda-txt);
+}
+
+.mda-gun-stage {
+    height: 68px;
+    background:
+        radial-gradient(ellipse at 50% 60%, rgba(36, 244, 178, 0.12) 0%, transparent 65%),
+        rgba(4, 13, 15, 0.72);
+    border: 1px solid rgba(42, 72, 78, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+}
+
+.mda-gun-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+}
+
+.mda-gun-hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    text-align: center;
+}
+
+.mda-gun-hero-metrics .k {
+    font-size: 0.62rem;
+    color: var(--mda-txt3);
+}
+
+.mda-gun-hero-metrics .v {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--mda-txt);
+}
+
+.mda-gun-hero-metrics .v.hi {
+    color: var(--mda-brand);
+}
+
+/* 可排序数据表 */
+.mda-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.mda-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    background: transparent;
+    margin: 0;
+}
+
+.mda-data-table th {
+    text-align: right;
+    padding: 8px 10px;
+    background: rgba(6, 18, 20, 0.78);
+    border-bottom: 1px solid var(--mda-border);
+    color: var(--mda-txt2);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.mda-data-table th:first-child {
+    text-align: left;
+}
+
+.mda-data-table th:hover,
+.mda-data-table th.sorted {
+    color: var(--mda-brand);
+}
+
+.mda-data-table th .mda-sort-ind {
+    margin-left: 4px;
+    font-size: 0.64rem;
+    opacity: 0.8;
+}
+
+.mda-data-table td {
+    text-align: right;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--mda-border-light);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem;
+    color: var(--mda-txt);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.mda-data-table td:first-child {
+    text-align: left;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 600;
+}
+
+.mda-data-table tbody tr {
+    background: rgba(6, 18, 20, 0.42);
+    transition: background 0.12s ease;
+}
+
+.mda-data-table tbody tr:hover,
+.mda-data-table tbody tr.mda-hl {
+    background: rgba(36, 244, 178, 0.09);
+}
+
+.mda-entity-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mda-tbl-op-avatar {
+    width: 34px;
+    height: 34px;
+    border: 1px dashed rgba(84, 112, 118, 0.75);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--mda-brand);
+    flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(36, 244, 178, 0.1), #081518);
+}
+
+.mda-tbl-gun-thumb {
+    width: 82px;
+    height: 32px;
+    background: rgba(4, 14, 16, 0.8);
+    border: 1px solid var(--mda-border-sub);
+    padding: 2px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mda-tbl-gun-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.mda-tbl-map-thumb {
+    width: 72px;
+    height: 38px;
+    flex-shrink: 0;
+    border: 1px solid var(--mda-border-sub);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 10px),
+        linear-gradient(145deg, #1b3440 0%, #0d1d24 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    color: var(--mda-txt3);
+    letter-spacing: 0.06em;
+}
+
+.mda-role-pill {
+    font-size: 0.62rem;
+    padding: 1px 5px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--mda-border-sub);
+    color: var(--mda-txt2);
+    font-weight: 500;
+}
+
+.mda-val-pos {
+    color: var(--mda-brand) !important;
+    font-weight: 700;
+}
+
+.mda-val-neg {
+    color: var(--mda-red) !important;
+    font-weight: 700;
+}
+
+.mda-empty-row td {
+    text-align: center !important;
+    color: var(--mda-txt3) !important;
+    font-family: inherit !important;
+    padding: 14px 10px;
+}
+
+@media (max-width: 980px) {
+    .mda-overview-row-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .mda-showcase-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mda-season-filter {
+        margin-left: 0;
+    }
+}

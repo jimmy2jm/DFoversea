@@ -285,6 +285,21 @@
     "minutes": "Min.",
     "killed": "Gefallen"
   },
+  "myDataAbility": {
+    "season": "Saison",
+    "ability": "Fähigkeitsprofil",
+    "recentVsSeason": "Letzte 10 vs. Saison",
+    "radarHint": "Zum Anzeigen der Details über die Dimensionen fahren",
+    "hitTitle": "Trefferzonen & Spezialwerte",
+    "baopoOnly": "Nur Sprengmodus",
+    "top3": "Häufige Loadouts Top 3",
+    "topOps": "Top-Operatoren",
+    "topGuns": "Top-Waffen",
+    "topMaps": "Top-Karten",
+    "goOperational": "Einsatzdaten",
+    "recent10": "Letzte 10",
+    "seasonAvg": "Saisonschnitt"
+  },
   "feedback": {
     "title": "Feedback",
     "typeLabel": "Feedback-Typ",

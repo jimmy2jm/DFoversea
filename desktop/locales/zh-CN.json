@@ -308,6 +308,21 @@
     "minutes": "分钟",
     "killed": "阵亡"
   },
+  "myDataAbility": {
+    "season": "赛季",
+    "ability": "能力评估",
+    "recentVsSeason": "近10局 vs 赛季",
+    "radarHint": "悬停各维度顶点查看详细数值",
+    "hitTitle": "命中分布与专项",
+    "baopoOnly": "爆破独有",
+    "top3": "常用配置 Top3",
+    "topOps": "常用干员",
+    "topGuns": "常用枪械",
+    "topMaps": "常玩地图",
+    "goOperational": "作战数据",
+    "recent10": "近10局",
+    "seasonAvg": "赛季平均"
+  },
   "feedback": {
     "title": "意见反馈",
     "typeLabel": "反馈类型",
