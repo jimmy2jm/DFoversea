@@ -174,13 +174,6 @@
         }
     ];
 
-    const BP_TIERS = [
-        { id: 'pistol', label: '手枪', mark: 't-pistol' },
-        { id: 'standard', label: '标准', mark: 't-standard' },
-        { id: 'elite', label: '精锐', mark: 't-elite' },
-        { id: 'special', label: '特种', mark: 't-special' }
-    ];
-
     const TOPICS = ['guide', 'rules', 'loadouts', 'maps', 'operators'];
     const RULE_SUBS = ['baopo', 'time', 'economy', 'prices', 'keys'];
 
@@ -339,8 +332,7 @@
 
     function renderHomeBackpacks() {
         const tabsEl = $('#home-bp-packs');
-        const tiersEl = $('#home-bp-tiers');
-        if (!tabsEl || !tiersEl) return;
+        if (!tabsEl) return;
 
         if (!LOADOUTS[state.homeLoadoutIndex]) state.homeLoadoutIndex = 0;
 
@@ -363,25 +355,15 @@
         if (copyBtn) copyBtn.setAttribute('data-copy-loadout', String(state.homeLoadoutIndex));
         if (previewBtn) previewBtn.setAttribute('data-preview-loadout', String(state.homeLoadoutIndex));
 
+        const codeEl = $('#home-bp-code');
         if (!pack) {
-            $('#home-bp-code').textContent = '示例数据未加载';
-            tiersEl.innerHTML = '<div class="tp-empty" style="grid-column:1/-1">示例数据未加载</div>';
+            codeEl.textContent = '示例数据未加载';
+            codeEl.title = '';
             return;
         }
 
-        const codeEl = $('#home-bp-code');
         codeEl.textContent = pack.code;
         codeEl.title = pack.code;
-
-        tiersEl.innerHTML = BP_TIERS.map(function (tier) {
-            const slots = pack.slots.filter(function (slot) { return slot.tier === tier.id; });
-            if (!slots.length) return '';
-            const sample = slots[0].name;
-            return '<div class="home-bp-tier" title="' + esc(sample) + ' 等 ' + slots.length + ' 把">' +
-                '<div class="home-bp-tier-head"><span class="home-bp-tier-mark ' + tier.mark + '"></span><span>' + tier.label + '</span><span class="home-bp-tier-count">' + String(slots.length).padStart(2, '0') + '</span></div>' +
-                '<div class="home-bp-tier-sample">' + esc(sample) + '</div>' +
-            '</div>';
-        }).join('');
     }
 
     /* ============================================
