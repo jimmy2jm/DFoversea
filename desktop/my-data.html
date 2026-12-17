@@ -4799,8 +4799,8 @@
                                 <span class="stats-card-title">💣 爆破模式 · 综合数据</span>
                                 <span class="stats-card-meta" id="baopo-summary-meta">总计 -- 场对局</span>
                             </div>
-                            <!-- 爆破模式当前接口仅提供 6 项累计指标，压缩为两列 -->
-                            <div class="stats-three-columns baopo-stats-two-columns">
+                            <!-- 爆破模式：战绩表现 / 战斗数据 / 爆破专项 三列 -->
+                            <div class="stats-three-columns">
                                 <!-- 第一列：战绩表现 -->
                                 <div class="stats-column economy">
                                     <div class="stats-column-header">
@@ -4838,6 +4838,30 @@
                                     <div class="stat-column-item">
                                         <div class="stat-column-value" id="baopo-sum-avg-assists">--</div>
                                         <div class="stat-column-label">局均助攻</div>
+                                    </div>
+                                    <div class="stat-column-item">
+                                        <div class="stat-column-value" data-mda-baopo-stat="multiKill">--</div>
+                                        <div class="stat-column-label">双/三/四杀</div>
+                                    </div>
+                                </div>
+
+                                <!-- 第三列：爆破专项 -->
+                                <div class="stats-column team">
+                                    <div class="stats-column-header">
+                                        <span class="column-icon">🎯</span>
+                                        <span class="column-title">爆破专项</span>
+                                    </div>
+                                    <div class="stat-column-item primary">
+                                        <div class="stat-column-value" data-mda-baopo-stat="rating">--</div>
+                                        <div class="stat-column-label">场均评分</div>
+                                    </div>
+                                    <div class="stat-column-item">
+                                        <div class="stat-column-value" data-mda-baopo-stat="mvp">--</div>
+                                        <div class="stat-column-label">MVP / SVP</div>
+                                    </div>
+                                    <div class="stat-column-item">
+                                        <div class="stat-column-value" data-mda-baopo-stat="plant">--</div>
+                                        <div class="stat-column-label">安放 / 拆除</div>
                                     </div>
                                 </div>
                             </div>

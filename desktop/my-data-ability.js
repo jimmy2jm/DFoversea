@@ -156,6 +156,53 @@
         if (tip) tip.classList.remove('show');
     }
 
+    function renderHitBodySVG(hitParts) {
+        const byPart = {};
+        hitParts.forEach(part => { byPart[part.part] = part; });
+        const info = name => byPart[name] || { pct: 0, count: 0 };
+        const opacity = name => Math.min(0.55, 0.14 + (info(name).pct / 100) * 0.9).toFixed(2);
+        const fill = name => name === '头部'
+            ? 'rgba(251, 191, 36, 0.38)'
+            : `rgba(36, 244, 178, ${opacity(name)})`;
+        const stroke = name => name === '头部' ? '#fbbf24' : 'rgba(84, 112, 118, 0.9)';
+        const title = name => `<title>${esc(name)} ${esc(info(name).pct)}% (${esc(info(name).count)})</title>`;
+
+        const zone = (name, shapes) => `
+            <g class="mda-body-zone" fill="${fill(name)}" stroke="${stroke(name)}" stroke-width="1.2" stroke-linejoin="round">
+                ${title(name)}
+                ${shapes}
+            </g>
+        `;
+
+        return `
+            <svg class="mda-hit-figure" viewBox="0 0 100 170" role="img" aria-label="命中部位人体示意">
+                ${zone('胸部', '<rect x="45" y="29" width="10" height="7"/><polygon points="33,35 67,35 70,43 67,76 33,76 30,43"/>')}
+                ${zone('腹部', '<polygon points="34,77 66,77 62,103 38,103"/>')}
+                ${zone('手臂', '<polygon points="30,39 19,45 15,78 16,108 25,108 27,79 31,50"/><polygon points="70,39 81,45 85,78 84,108 75,108 73,79 69,50"/>')}
+                ${zone('腿部', '<polygon points="38,104 49,104 48,165 38,165"/><polygon points="51,104 62,104 62,165 52,165"/>')}
+                ${zone('头部', '<circle cx="50" cy="17" r="11"/>')}
+            </svg>
+        `;
+    }
+
+    function renderBaopoSummaryStats() {
+        const data = DATA.modes.baopo;
+        if (!data) return;
+        const labelMap = {
+            multiKill: '双/三/四杀',
+            rating: '场均评分',
+            mvp: 'MVP / SVP',
+            plant: '安放 / 拆除'
+        };
+        const values = {};
+        (data.baopoExtra || []).forEach(item => { values[item.k] = item.v; });
+        document.querySelectorAll('[data-mda-baopo-stat]').forEach(node => {
+            const key = node.getAttribute('data-mda-baopo-stat');
+            const label = labelMap[key];
+            if (label && values[label] != null) node.textContent = values[label];
+        });
+    }
+
     function renderSidebar(mode) {
         const root = document.querySelector(`[data-mda-sidebar="${mode}"]`);
         if (!root) return;
@@ -177,19 +224,26 @@
         const hitPanel = mode === 'baopo' ? `
             <div class="mda-panel">
                 <div class="mda-card-header">
-                    <span class="mda-card-title">${esc(i18n('myDataAbility.hitTitle', '命中分布与专项'))}</span>
+                    <span class="mda-card-title">${esc(i18n('myDataAbility.hitTitle', '命中分布'))}</span>
                     <span class="mda-card-meta">${esc(i18n('myDataAbility.baopoOnly', '爆破独有'))}</span>
                 </div>
                 <div class="mda-side-hit-body">
-                    ${data.hitParts.map(part => `
-                        <div class="mda-hit-row">
-                            <span class="mda-hit-part">${esc(part.part)}</span>
-                            <div class="mda-hit-track"><div class="mda-hit-fill${part.head ? ' head' : ''}" style="width:${Math.min(100, part.pct * 2)}%"></div></div>
-                            <div class="mda-hit-num">${esc(part.pct)}% <span>(${esc(part.count)})</span></div>
+                    <div class="mda-hit-layout">
+                        <div class="mda-hit-figure-wrap">
+                            ${renderHitBodySVG(data.hitParts)}
+                            <span class="mda-hit-figure-caption">部位示意</span>
                         </div>
-                    `).join('')}
-                    <div class="mda-baopo-extra-grid">
-                        ${data.baopoExtra.map(item => `<div class="mda-baopo-extra-cell"><div class="k">${esc(item.k)}</div><div class="v">${esc(item.v)}</div></div>`).join('')}
+                        <div class="mda-hit-list">
+                            ${data.hitParts.map(part => `
+                                <div class="mda-hit-item">
+                                    <div class="mda-hit-item-head">
+                                        <span class="mda-hit-part">${esc(part.part)}</span>
+                                        <span class="mda-hit-num">${esc(part.pct)}% <span>(${esc(part.count)})</span></span>
+                                    </div>
+                                    <div class="mda-hit-track"><div class="mda-hit-fill${part.head ? ' head' : ''}" style="width:${Math.min(100, part.pct * 2)}%"></div></div>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -668,6 +722,7 @@
     }
 
     function init() {
+        renderBaopoSummaryStats();
         MODES.forEach(mode => {
             if (!DATA.modes[mode]) return;
             try {

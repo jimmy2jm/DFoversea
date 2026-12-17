@@ -234,19 +234,68 @@
     line-height: 1.4;
 }
 
-/* ===== 爆破命中分布与专项 ===== */
+/* ===== 爆破命中分布 ===== */
 .mda-side-hit-body {
     padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
 }
 
-.mda-hit-row {
+.mda-hit-layout {
     display: grid;
-    grid-template-columns: 38px 1fr 78px;
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 12px;
     align-items: center;
-    gap: 8px;
+}
+
+.mda-hit-figure-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px 4px;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 10px),
+        rgba(6, 18, 20, 0.4);
+    border: 1px solid var(--mda-border-light);
+}
+
+.mda-hit-figure {
+    width: 78px;
+    height: auto;
+    display: block;
+}
+
+.mda-body-zone {
+    transition: filter 0.15s ease;
+}
+
+.mda-body-zone:hover {
+    filter: brightness(1.35);
+}
+
+.mda-hit-figure-caption {
+    font-size: 0.6rem;
+    color: var(--mda-txt3);
+    letter-spacing: 0.04em;
+}
+
+.mda-hit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.mda-hit-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.mda-hit-item-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
 }
 
 .mda-hit-part {
@@ -256,7 +305,7 @@
 }
 
 .mda-hit-track {
-    height: 8px;
+    height: 7px;
     background: var(--mda-sub);
     border: 1px solid var(--mda-border-sub);
 }
@@ -272,41 +321,14 @@
 
 .mda-hit-num {
     font-family: 'Orbitron', monospace;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     text-align: right;
+    white-space: nowrap;
 }
 
 .mda-hit-num span {
     color: var(--mda-txt3);
-    font-size: 0.62rem;
-}
-
-.mda-baopo-extra-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-    margin-top: 6px;
-    padding-top: 8px;
-    border-top: 1px solid var(--mda-border-light);
-}
-
-.mda-baopo-extra-cell {
-    background: var(--mda-sub);
-    border: 1px solid var(--mda-border-sub);
-    padding: 6px 8px;
-}
-
-.mda-baopo-extra-cell .k {
-    font-size: 0.64rem;
-    color: var(--mda-txt3);
-}
-
-.mda-baopo-extra-cell .v {
-    font-family: 'Orbitron', monospace;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--mda-txt);
-    margin-top: 1px;
+    font-size: 0.6rem;
 }
 
 /* ===== 常用配置 Top3 ===== */
