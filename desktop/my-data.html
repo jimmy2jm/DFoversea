@@ -3573,14 +3573,6 @@
                 <button class="profile-tab active" data-tab="overview" data-i18n="tabs.overview">总览</button>
                 <button class="profile-tab" data-tab="operational" data-i18n="tabs.operationalData">作战数据</button>
                 <button class="profile-tab" data-tab="matches" data-i18n="tabs.matches">战绩</button>
-                <div class="mda-season-filter">
-                    <label for="mda-season-fenghuo" data-i18n="myDataAbility.season">赛季</label>
-                    <select class="mda-season-select" id="mda-season-fenghuo" data-mda-season="fenghuo">
-                        <option value="s8">S8 赛季</option>
-                        <option value="s7">S7 赛季</option>
-                        <option value="all">全部赛季</option>
-                    </select>
-                </div>
             </div>
         </section>
         
@@ -4138,6 +4130,7 @@
         
         <!-- 作战数据 Tab：地图 / 干员 / 枪械数据聚合 -->
         <div class="tab-content" id="tab-operational">
+            <div class="matches-filter-bar mda-op-filter-bar" data-mda-filterbar="fenghuo"></div>
             <div class="mda-operational-stack mda-scope" data-mda-operational="fenghuo"></div>
         </div>
         </div><!-- 结束烽火地带模式内容 -->
@@ -4205,14 +4198,6 @@
                     <button class="profile-tab zc-tab active" data-tab="zc-overview" data-i18n="tabs.overview">总览</button>
                     <button class="profile-tab zc-tab" data-tab="zc-operational" data-i18n="tabs.operationalData">作战数据</button>
                     <button class="profile-tab zc-tab" data-tab="zc-matches" data-i18n="tabs.matches">战绩</button>
-                    <div class="mda-season-filter">
-                        <label for="mda-season-zhanchang" data-i18n="myDataAbility.season">赛季</label>
-                        <select class="mda-season-select" id="mda-season-zhanchang" data-mda-season="zhanchang">
-                            <option value="s8">S8 赛季</option>
-                            <option value="s7">S7 赛季</option>
-                            <option value="all">全部赛季</option>
-                        </select>
-                    </div>
                 </div>
             </section>
             
@@ -4724,6 +4709,7 @@
             
             <!-- 作战数据 Tab - 全面战场：地图 / 干员 / 枪械数据聚合 -->
             <div class="tab-content zc-content" id="tab-zc-operational">
+                <div class="matches-filter-bar mda-op-filter-bar" data-mda-filterbar="zhanchang"></div>
                 <div class="mda-operational-stack mda-scope" data-mda-operational="zhanchang"></div>
             </div>
         </div><!-- 结束全面战场模式内容 -->
@@ -4776,14 +4762,6 @@
                     <button class="profile-tab baopo-tab active" data-tab="baopo-overview">总览</button>
                     <button class="profile-tab baopo-tab" data-tab="baopo-operational">作战数据</button>
                     <button class="profile-tab baopo-tab" data-tab="baopo-matches">战绩</button>
-                    <div class="mda-season-filter">
-                        <label for="mda-season-baopo" data-i18n="myDataAbility.season">赛季</label>
-                        <select class="mda-season-select" id="mda-season-baopo" data-mda-season="baopo">
-                            <option value="s8">S8 赛季</option>
-                            <option value="s7">S7 赛季</option>
-                            <option value="all">全部赛季</option>
-                        </select>
-                    </div>
                 </div>
             </section>
 
@@ -4884,6 +4862,7 @@
 
             <!-- 作战数据 Tab - 爆破模式 -->
             <div class="tab-content baopo-content" id="tab-baopo-operational">
+                <div class="matches-filter-bar mda-op-filter-bar" data-mda-filterbar="baopo"></div>
                 <div class="mda-operational-stack mda-scope" data-mda-operational="baopo"></div>
             </div>
 

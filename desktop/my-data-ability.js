@@ -22,6 +22,7 @@
 
     function createState() {
         return {
+            season: 's8',
             mapFilter: '全部',
             opRole: '全部',
             gunType: '全部',
@@ -170,6 +171,11 @@
 
         const opVal = row => mode === 'fenghuo' ? row.profitText : `${row.winRate}%胜`;
         const mapVal = row => mode === 'fenghuo' ? row.profitText : `${row.winRate}%胜`;
+        const gunVal = row => {
+            if (mode === 'fenghuo') return `${row.avgKills} <span style="font-size:0.6rem;color:var(--mda-txt3)">杀/局</span>`;
+            if (mode === 'zhanchang') return `${row.rate}%胜`;
+            return `${row.headshot}%爆头`;
+        };
 
         const hitPanel = mode === 'baopo' ? `
             <div class="mda-panel">
@@ -246,7 +252,7 @@
                                         <div class="mda-side-top-name">${esc(gun.name)}</div>
                                         <div class="mda-side-top-sub">${esc(gun.matches)} 场 · 命中 ${esc(gun.acc)}%</div>
                                     </div>
-                                    <div class="mda-side-top-val">${esc(gun.avgKills)} <span style="font-size:0.6rem;color:var(--mda-txt3)">杀/局</span></div>
+                                    <div class="mda-side-top-val">${gunVal(gun)}</div>
                                 </div>
                             `).join('')}
                         </div>
@@ -291,7 +297,12 @@
             if (row.pos) cls = 'mda-val-pos';
             else if (row.neg) cls = 'mda-val-neg';
         } else if (typeof raw === 'number') {
-            if (Number.isInteger(raw) && (col.format === 'number' || col.key === 'matches' || col.key === 'kills')) {
+            if (col.format === 'compact') {
+                const abs = Math.abs(raw);
+                if (abs >= 1000000) text = `${(raw / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+                else if (abs >= 1000) text = `${Math.round(raw / 1000)}K`;
+                else text = String(raw);
+            } else if (Number.isInteger(raw) && (col.format === 'number' || col.key === 'matches' || col.key === 'kills')) {
                 text = raw.toLocaleString();
             } else {
                 text = String(raw);
@@ -383,7 +394,7 @@
                             <span class="mda-op-hero-name">${esc(op.name)}</span>
                             <span class="mda-role-pill">${esc(op.role)}</span>
                         </div>
-                        <div class="mda-op-hero-sub">${esc(op.matches)} 场 · KD ${esc(op.kd)}</div>
+                        <div class="mda-op-hero-sub">${esc(op.matches)} 场${mode === 'zhanchang' ? '' : ` · KD ${esc(op.kd)}`}</div>
                     </div>
                     <div class="mda-op-hero-stats">
                         <div class="mda-op-hero-stat"><div class="k">${esc(k1.k)}</div><div class="v">${esc(k1.v)}</div></div>
@@ -394,8 +405,13 @@
         `;
     }
 
-    function renderGunHero(gun, index) {
+    function renderGunHero(mode, gun, index) {
         const src = DATA.assets.guns[gun.name] || '';
+        const third = mode === 'fenghuo'
+            ? { k: '场均击败', v: gun.avgKills }
+            : (mode === 'zhanchang'
+                ? { k: '胜率', v: `${gun.rate}%` }
+                : { k: '爆头率', v: `${gun.headshot}%` });
         return `
             <div class="mda-gun-hero-card${index === 0 ? ' top1' : ''}">
                 <div class="mda-gun-hero-top">
@@ -408,7 +424,7 @@
                 <div class="mda-gun-hero-metrics">
                     <div><div class="k">场次</div><div class="v">${esc(gun.matches)}</div></div>
                     <div><div class="k">命中率</div><div class="v hi">${esc(gun.acc)}%</div></div>
-                    <div><div class="k">场均击败</div><div class="v">${esc(gun.avgKills)}</div></div>
+                    <div><div class="k">${esc(third.k)}</div><div class="v">${esc(third.v)}</div></div>
                 </div>
             </div>
         `;
@@ -427,6 +443,50 @@
         }).join('');
     }
 
+    /* ============================================
+       作战数据筛选栏：位于页签栏与地图区域之间
+       烽火：赛季 + 地图难度；战场/爆破：赛季
+       ============================================ */
+
+    function renderFilterBar(mode) {
+        const root = document.querySelector(`[data-mda-filterbar="${mode}"]`);
+        if (!root) return;
+        const modeState = state[mode];
+        const seasons = [
+            { value: 's8', label: 'S8 赛季' },
+            { value: 's7', label: 'S7 赛季' },
+            { value: 'all', label: '全部赛季' }
+        ];
+        const seasonOptions = seasons.map(item => (
+            `<option value="${item.value}"${modeState.season === item.value ? ' selected' : ''}>${item.label}</option>`
+        )).join('');
+
+        let difficultyField = '';
+        if (mode === 'fenghuo') {
+            const difficulties = ['全部难度', '普通', '机密', '绝密'];
+            const difficultyOptions = difficulties.map(label => {
+                const value = label === '全部难度' ? '全部' : label;
+                return `<option value="${value}"${modeState.mapFilter === value ? ' selected' : ''}>${label}</option>`;
+            }).join('');
+            difficultyField = `
+                <div class="mda-filter-field">
+                    <span class="filter-label">地图难度</span>
+                    <select class="filter-select" data-mda-difficulty-select="fenghuo">${difficultyOptions}</select>
+                </div>
+            `;
+        }
+
+        root.innerHTML = `
+            <div class="filter-left">
+                <div class="mda-filter-field">
+                    <span class="filter-label">${esc(i18n('myDataAbility.season', '赛季'))}</span>
+                    <select class="filter-select" data-mda-season-select="${mode}">${seasonOptions}</select>
+                </div>
+                ${difficultyField}
+            </div>
+        `;
+    }
+
     function renderOperational(mode) {
         const root = document.querySelector(`[data-mda-operational="${mode}"]`);
         if (!root) return;
@@ -434,7 +494,7 @@
         const modeState = state[mode];
 
         const mapRows = sortRows(
-            data.mapRows.filter(row => modeState.mapFilter === '全部' || row.diff === modeState.mapFilter),
+            data.mapRows.filter(row => mode !== 'fenghuo' || modeState.mapFilter === '全部' || row.diff === modeState.mapFilter),
             modeState.sort.map
         );
         const opRows = sortRows(
@@ -446,11 +506,6 @@
             modeState.sort.gun
         );
         const gunTypes = ['全部', ...new Set(data.gunRows.map(row => row.type))];
-
-        const mapChips = data.mapFilters.map((label, idx) => {
-            const value = idx === 0 ? '全部' : label;
-            return `<button type="button" class="mda-chip${modeState.mapFilter === value ? ' active' : ''}" data-mda-map-filter="${esc(value)}">${esc(label)}</button>`;
-        }).join('');
 
         const opChips = OP_ROLES.map(role => (
             `<button type="button" class="mda-chip${modeState.opRole === role ? ' active' : ''}" data-mda-op-filter="${esc(role)}">${esc(role)}</button>`
@@ -467,7 +522,6 @@
                         <span class="mda-kicker">MAP DATA</span>
                         <h3>地图数据</h3>
                     </div>
-                    <div class="mda-chip-group">${mapChips}</div>
                 </div>
                 <div class="mda-section-body">
                     ${mode === 'fenghuo' ? renderMapBoard(data, modeState) : ''}
@@ -511,7 +565,7 @@
                 </div>
                 <div class="mda-section-body">
                     <div class="mda-showcase-grid">
-                        ${data.gunRows.slice(0, 3).map((gun, idx) => renderGunHero(gun, idx)).join('')}
+                        ${data.gunRows.slice(0, 3).map((gun, idx) => renderGunHero(mode, gun, idx)).join('')}
                     </div>
                     <div class="mda-table-wrap">
                         <table class="mda-data-table">
@@ -560,12 +614,6 @@
                 if (!mode || !state[mode]) return;
                 const modeState = state[mode];
 
-                const mapChip = event.target.closest('[data-mda-map-filter]');
-                if (mapChip) {
-                    modeState.mapFilter = mapChip.getAttribute('data-mda-map-filter');
-                    renderOperational(mode);
-                    return;
-                }
                 const opChip = event.target.closest('[data-mda-op-filter]');
                 if (opChip) {
                     modeState.opRole = opChip.getAttribute('data-mda-op-filter');
@@ -608,15 +656,27 @@
             });
         });
 
-        // 赛季选择（原型阶段仅更新当前模式段位徽标展示）
-        document.querySelectorAll('.mda-season-select').forEach(select => {
-            select.addEventListener('change', () => {
-                const mode = select.getAttribute('data-mda-season');
-                const host = document.getElementById(`${mode}-mode-content`);
-                if (!host) return;
-                const label = select.options[select.selectedIndex].text;
-                const badge = host.querySelector('.rank-card-badge');
-                if (badge) badge.textContent = label;
+        // 作战数据筛选栏：赛季 / 地图难度
+        document.querySelectorAll('[data-mda-filterbar]').forEach(root => {
+            root.addEventListener('change', event => {
+                const mode = root.getAttribute('data-mda-filterbar');
+                if (!mode || !state[mode]) return;
+                const seasonSelect = event.target.closest('[data-mda-season-select]');
+                if (seasonSelect) {
+                    state[mode].season = seasonSelect.value;
+                    const host = document.getElementById(`${mode}-mode-content`);
+                    if (host) {
+                        const label = seasonSelect.options[seasonSelect.selectedIndex].text;
+                        const badge = host.querySelector('.rank-card-badge');
+                        if (badge) badge.textContent = label;
+                    }
+                    return;
+                }
+                const difficultySelect = event.target.closest('[data-mda-difficulty-select]');
+                if (difficultySelect) {
+                    state[mode].mapFilter = difficultySelect.value;
+                    renderOperational(mode);
+                }
             });
         });
 
@@ -643,6 +703,7 @@
         MODES.forEach(mode => {
             if (!DATA.modes[mode]) return;
             try {
+                renderFilterBar(mode);
                 renderSidebar(mode);
                 renderOperational(mode);
             } catch (err) {

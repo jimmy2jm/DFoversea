@@ -36,37 +36,26 @@
     margin: 0;
 }
 
-/* ===== 赛季筛选（置于模式内 profile-tabs 右侧） ===== */
-.mda-season-filter {
-    margin-left: auto;
+/* ===== 作战数据筛选栏（位于页签栏与地图区域之间，复用现网 matches-filter-bar 样式） ===== */
+.mda-op-filter-bar {
+    margin-bottom: 1rem;
+    border-radius: 0 !important;
+}
+
+.mda-op-filter-bar .filter-left {
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+}
+
+.mda-filter-field {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.74rem;
-    color: rgba(255, 255, 255, 0.42);
-    white-space: nowrap;
+    gap: 0.5rem;
 }
 
-.mda-season-select {
-    height: 28px;
-    background: rgba(6, 18, 20, 0.66);
-    border: 1px solid rgba(42, 72, 78, 0.75);
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 0.76rem;
-    font-weight: 600;
-    padding: 0 10px;
-    cursor: pointer;
-    outline: none;
+.mda-op-filter-bar .filter-select {
+    min-width: 130px;
     border-radius: 0;
-}
-
-.mda-season-select:focus {
-    border-color: #24f4b2;
-}
-
-.mda-season-select option {
-    background: #0c1f22;
-    color: #fff;
 }
 
 /* ===== 总览：Row2 左能力侧栏 + 右原版最近对局 ===== */
@@ -1030,9 +1019,5 @@
 
     .mda-showcase-grid {
         grid-template-columns: 1fr;
-    }
-
-    .mda-season-filter {
-        margin-left: 0;
     }
 }
