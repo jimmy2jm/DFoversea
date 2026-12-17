@@ -182,38 +182,6 @@
     line-height: 1.5;
 }
 
-.topic-head-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 6px;
-    flex: none;
-}
-
-.topic-meta-chip {
-    display: inline-flex;
-    align-items: center;
-    height: 25px;
-    padding: 0 9px;
-    border: 1px solid rgba(84, 112, 118, 0.55);
-    background: rgba(6, 18, 20, 0.5);
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-}
-
-.topic-meta-chip.is-accent {
-    border-color: rgba(36, 244, 178, 0.5);
-    background: rgba(36, 244, 178, 0.08);
-    color: var(--tp-green);
-}
-
-.topic-meta-chip.is-muted {
-    color: rgba(255, 255, 255, 0.42);
-}
-
 /* ============================================
    专题内内容页签（L3，次级页签：青绿浅底 + 底部强调线）
    ============================================ */
@@ -3099,10 +3067,6 @@
         align-items: flex-start;
         flex-direction: column;
         gap: 10px;
-    }
-
-    .topic-head-meta {
-        justify-content: flex-start;
     }
 
     .guide-band {
