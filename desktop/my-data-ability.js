@@ -12,7 +12,6 @@
     const MODES = ['fenghuo', 'zhanchang', 'baopo'];
     const MODE_NAMES = { fenghuo: '烽火地带', zhanchang: '全面战场', baopo: '爆破模式' };
     const TAB_PREFIX = { fenghuo: '', zhanchang: 'zc-', baopo: 'baopo-' };
-    const OP_ROLES = ['全部', '突击', '侦查', '支援', '工程'];
 
     const state = {
         fenghuo: createState(),
@@ -24,8 +23,6 @@
         return {
             season: 's8',
             mapFilter: '全部',
-            opRole: '全部',
-            gunType: '全部',
             selectedMap: null,
             sort: {
                 map: { key: null, asc: false },
@@ -497,23 +494,8 @@
             data.mapRows.filter(row => mode !== 'fenghuo' || modeState.mapFilter === '全部' || row.diff === modeState.mapFilter),
             modeState.sort.map
         );
-        const opRows = sortRows(
-            data.opRows.filter(row => modeState.opRole === '全部' || row.role === modeState.opRole),
-            modeState.sort.op
-        );
-        const gunRows = sortRows(
-            data.gunRows.filter(row => modeState.gunType === '全部' || row.type === modeState.gunType),
-            modeState.sort.gun
-        );
-        const gunTypes = ['全部', ...new Set(data.gunRows.map(row => row.type))];
-
-        const opChips = OP_ROLES.map(role => (
-            `<button type="button" class="mda-chip${modeState.opRole === role ? ' active' : ''}" data-mda-op-filter="${esc(role)}">${esc(role)}</button>`
-        )).join('');
-
-        const gunChips = gunTypes.map(type => (
-            `<button type="button" class="mda-chip${modeState.gunType === type ? ' active' : ''}" data-mda-gun-filter="${esc(type)}">${esc(type)}</button>`
-        )).join('');
+        const opRows = sortRows(data.opRows, modeState.sort.op);
+        const gunRows = sortRows(data.gunRows, modeState.sort.gun);
 
         root.innerHTML = `
             <section class="mda-op-section" data-mda-section="map">
@@ -540,7 +522,6 @@
                         <span class="mda-kicker">OPERATOR DATA</span>
                         <h3>干员数据</h3>
                     </div>
-                    <div class="mda-chip-group">${opChips}</div>
                 </div>
                 <div class="mda-section-body">
                     <div class="mda-showcase-grid">
@@ -561,7 +542,6 @@
                         <span class="mda-kicker">WEAPON DATA</span>
                         <h3>枪械数据</h3>
                     </div>
-                    <div class="mda-chip-group">${gunChips}</div>
                 </div>
                 <div class="mda-section-body">
                     <div class="mda-showcase-grid">
@@ -614,18 +594,6 @@
                 if (!mode || !state[mode]) return;
                 const modeState = state[mode];
 
-                const opChip = event.target.closest('[data-mda-op-filter]');
-                if (opChip) {
-                    modeState.opRole = opChip.getAttribute('data-mda-op-filter');
-                    renderOperational(mode);
-                    return;
-                }
-                const gunChip = event.target.closest('[data-mda-gun-filter]');
-                if (gunChip) {
-                    modeState.gunType = gunChip.getAttribute('data-mda-gun-filter');
-                    renderOperational(mode);
-                    return;
-                }
                 const sortTarget = event.target.closest('[data-mda-sort]');
                 if (sortTarget) {
                     const tableKey = sortTarget.getAttribute('data-mda-sort');

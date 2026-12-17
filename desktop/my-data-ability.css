@@ -470,32 +470,6 @@
     color: var(--mda-txt);
 }
 
-.mda-chip-group {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.mda-chip {
-    padding: 4px 10px;
-    background: var(--mda-sub);
-    border: 1px solid var(--mda-border-sub);
-    color: var(--mda-txt2);
-    font-size: 0.72rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.mda-chip:hover {
-    color: var(--mda-txt);
-}
-
-.mda-chip.active {
-    background: var(--mda-brand-soft);
-    border-color: var(--mda-brand-line);
-    color: var(--mda-brand);
-}
-
 .mda-section-body {
     padding: 16px;
 }
