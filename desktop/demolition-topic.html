@@ -19,7 +19,6 @@
                 <a href="index.html" class="nav-link">每日数据</a>
                 <a href="my-data.html" class="nav-link">我的数据</a>
                 <a href="gun-plans.html" class="nav-link">改枪方案</a>
-                <a href="#" class="nav-link">地图工具</a>
                 <a href="demolition-topic.html" class="nav-link active">游戏百科</a>
             </div>
         </div>
@@ -29,13 +28,12 @@
     </nav>
 
     <main class="main-container topic-main">
-        <!-- L2 专题页签：紧接一级导航，左侧起始；当前只有爆破专区，后续新增攻略直接在此并行加页签 -->
+        <!-- L2 游戏百科二级入口：爆破专区 / Wiki / 地图（后续），后续新增内容直接在此并行加页签 -->
         <div class="wiki-topic-bar">
-            <nav class="wiki-topic-tabs" aria-label="百科专题">
-                <a class="wiki-topic-tab is-active" href="demolition-topic.html" aria-current="page">
-                    <span class="wiki-topic-tab-idx">专题 01</span>
-                    <span>爆破专区</span>
-                </a>
+            <nav class="wiki-topic-tabs" id="wiki-topic-tabs" aria-label="游戏百科栏目">
+                <button class="wiki-topic-tab is-active" type="button" role="tab" aria-selected="true" data-wiki-topic="demolition">爆破专区</button>
+                <button class="wiki-topic-tab" type="button" role="tab" aria-selected="false" data-wiki-topic="wiki">Wiki</button>
+                <button class="wiki-topic-tab" type="button" role="tab" aria-selected="false" data-wiki-topic="maps">地图<span class="wiki-topic-tab-tag">后续</span></button>
             </nav>
             <button class="wiki-topic-back" id="wiki-topic-back" type="button" hidden>← 返回</button>
         </div>
@@ -447,6 +445,23 @@
                     </div>
 
                     <div id="op-detail-state" hidden></div>
+                </div>
+            </div>
+        </section>
+        <!-- L2 Wiki / 地图 占位视图 -->
+        <section class="topic-view wiki-placeholder" id="wiki-placeholder" role="tabpanel" hidden>
+            <div class="tp-panel">
+                <div class="tp-panel-head">
+                    <span class="tp-panel-title" id="wiki-placeholder-title">Wiki</span>
+                    <span class="tp-panel-sub" id="wiki-placeholder-sub">COMING SOON</span>
+                </div>
+                <div class="tp-panel-body">
+                    <div class="wiki-placeholder-body">
+                        <span class="wiki-placeholder-kicker" id="wiki-placeholder-kicker">百科内容</span>
+                        <h2 id="wiki-placeholder-heading">Wiki 内容筹备中</h2>
+                        <p id="wiki-placeholder-desc">后续 Wiki 资料会收纳在「游戏百科」下，与爆破专区、地图并列。</p>
+                        <div class="wiki-placeholder-tags" id="wiki-placeholder-tags"></div>
+                    </div>
                 </div>
             </div>
         </section>

@@ -178,6 +178,7 @@
     const RULE_SUBS = ['baopo', 'time', 'economy', 'prices', 'keys'];
 
     const state = {
+        wikiTopic: 'demolition',
         topic: 'guide',
         ruleSub: 'baopo',
         homeLoadoutIndex: 0,
@@ -224,16 +225,23 @@
     }
 
     function scrollToTopics() {
-        const tabs = $('#topic-tabs');
-        if (!tabs) return;
-        const top = tabs.getBoundingClientRect().top + window.pageYOffset - 68;
+        const anchor = $('.wiki-topic-bar') || $('#topic-tabs');
+        if (!anchor) return;
+        const top = anchor.getBoundingClientRect().top + window.pageYOffset - 68;
         window.scrollTo(0, Math.max(0, top));
     }
 
     function syncHash() {
-        let hash = '#' + state.topic;
-        if (state.topic === 'rules') hash = '#rules/' + state.ruleSub;
-        if (state.topic === 'operators' && state.currentOpId) hash = '#operators/' + state.currentOpId;
+        let hash;
+        if (state.wikiTopic === 'wiki') {
+            hash = '#wiki';
+        } else if (state.wikiTopic === 'maps') {
+            hash = '#wiki/map';
+        } else {
+            hash = '#' + state.topic;
+            if (state.topic === 'rules') hash = '#rules/' + state.ruleSub;
+            if (state.topic === 'operators' && state.currentOpId) hash = '#operators/' + state.currentOpId;
+        }
         if (window.location.hash !== hash) {
             try {
                 window.history.replaceState(null, '', hash);
@@ -246,6 +254,15 @@
     function parseHash() {
         const raw = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
         if (!raw) return;
+        if (raw === 'wiki') {
+            state.wikiTopic = 'wiki';
+            return;
+        }
+        if (raw === 'wiki/map') {
+            state.wikiTopic = 'maps';
+            return;
+        }
+        state.wikiTopic = 'demolition';
         const parts = raw.split('/');
         const topic = parts[0];
         const arg = parts[1];
@@ -262,8 +279,18 @@
     }
 
     /* ============================================
-       一级页签 / 规则子页签
+       L2 游戏百科入口 / L3 内容页签 / 规则子页签
        ============================================ */
+
+    const WIKI_TOPIC_KEYS = ['demolition', 'wiki', 'maps'];
+
+    const TOPIC_LABELS = {
+        guide: '新手速通',
+        rules: '规则与机制',
+        loadouts: '改枪攻略',
+        maps: '地图熟图',
+        operators: '干员攻略'
+    };
 
     function applyRuleSubUI() {
         $$('.sub-tab').forEach(function (btn) {
@@ -278,13 +305,99 @@
         });
     }
 
-    const TOPIC_LABELS = {
-        guide: '新手速通',
-        rules: '规则与机制',
-        loadouts: '改枪攻略',
-        maps: '地图熟图',
-        operators: '干员攻略'
-    };
+    function applyTopicTabsUI() {
+        $$('.topic-tab').forEach(function (btn) {
+            const on = btn.dataset.topic === state.topic;
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+    }
+
+    function applyTopicViewsUI() {
+        $$('.topic-view[data-view]').forEach(function (view) {
+            const on = view.dataset.view === state.topic;
+            view.hidden = !on;
+            view.classList.toggle('is-active', on);
+        });
+        if (state.topic === 'rules') applyRuleSubUI();
+        if (state.topic === 'operators') renderOperators();
+    }
+
+    function renderWikiPlaceholder() {
+        const isMaps = state.wikiTopic === 'maps';
+        const title = isMaps ? '地图' : 'Wiki';
+        const sub = isMaps ? 'MAPS / COMING SOON' : 'WIKI / COMING SOON';
+        const kicker = isMaps ? 'MAPS' : 'WIKI';
+        const heading = isMaps ? '地图内容筹备中' : 'Wiki 内容筹备中';
+        const desc = isMaps
+            ? '后续上线的地图资料会收纳在「游戏百科」下，与爆破专区、Wiki 并列。'
+            : '后续 Wiki 资料会收纳在「游戏百科」下，与爆破专区、地图并列。';
+        const tags = isMaps ? ['点位与路线', '地图机制', '后续上线'] : ['基础资料', '机制说明', '后续上线'];
+        const setText = function (id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        };
+        setText('wiki-placeholder-title', title);
+        setText('wiki-placeholder-sub', sub);
+        setText('wiki-placeholder-kicker', kicker);
+        setText('wiki-placeholder-heading', heading);
+        setText('wiki-placeholder-desc', desc);
+        const tagsEl = $('#wiki-placeholder-tags');
+        if (tagsEl) {
+            tagsEl.innerHTML = tags.map(function (tag) { return '<span class="tp-tag">' + esc(tag) + '</span>'; }).join('');
+        }
+    }
+
+    function updateTopicBackLink() {
+        const backBtn = $('#wiki-topic-back');
+        if (!backBtn) return;
+        const prev = state.backStack[state.backStack.length - 1];
+        const inOperatorDetail = state.topic === 'operators' && !!state.currentOpId;
+        if (state.wikiTopic !== 'demolition' || !prev || inOperatorDetail) {
+            backBtn.hidden = true;
+            return;
+        }
+        const label = TOPIC_LABELS[prev.topic] || '';
+        backBtn.hidden = false;
+        backBtn.textContent = '← 返回' + label;
+        backBtn.setAttribute('aria-label', '返回' + label);
+    }
+
+    function applyMainViewUI() {
+        const isDemolition = state.wikiTopic === 'demolition';
+        $$('.wiki-topic-tab').forEach(function (btn) {
+            const on = btn.dataset.wikiTopic === state.wikiTopic;
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        const topicTabs = $('#topic-tabs');
+        if (topicTabs) topicTabs.hidden = !isDemolition;
+        const placeholder = $('#wiki-placeholder');
+        if (placeholder) placeholder.hidden = isDemolition;
+        if (isDemolition) {
+            applyTopicViewsUI();
+        } else {
+            $$('.topic-view[data-view]').forEach(function (view) {
+                view.hidden = true;
+                view.classList.remove('is-active');
+            });
+            renderWikiPlaceholder();
+        }
+        updateTopicBackLink();
+    }
+
+    function setWikiTopic(key) {
+        if (WIKI_TOPIC_KEYS.indexOf(key) === -1) return;
+        if (state.wikiTopic === key) {
+            scrollToTopics();
+            return;
+        }
+        state.wikiTopic = key;
+        state.opSwitchOpen = false;
+        applyMainViewUI();
+        syncHash();
+        scrollToTopics();
+    }
 
     function pushViewHistory() {
         const prev = state.backStack[state.backStack.length - 1];
@@ -297,23 +410,8 @@
         if (state.backStack.length > 20) state.backStack.shift();
     }
 
-    function updateTopicBackLink() {
-        const backBtn = $('#wiki-topic-back');
-        if (!backBtn) return;
-        const prev = state.backStack[state.backStack.length - 1];
-        const inOperatorDetail = state.topic === 'operators' && !!state.currentOpId;
-        if (!prev || inOperatorDetail) {
-            backBtn.hidden = true;
-            return;
-        }
-        const label = TOPIC_LABELS[prev.topic] || '';
-        backBtn.hidden = false;
-        backBtn.textContent = '← 返回' + label;
-        backBtn.setAttribute('aria-label', '返回' + label);
-    }
-
     function goBack() {
-        if (!state.backStack.length) return;
+        if (state.wikiTopic !== 'demolition' || !state.backStack.length) return;
         const prev = state.backStack.pop();
         state.topic = prev.topic;
         state.ruleSub = prev.ruleSub;
@@ -334,19 +432,8 @@
     function setTopic(topic, opts) {
         if (TOPICS.indexOf(topic) === -1) return;
         state.topic = topic;
-        $$('.topic-tab').forEach(function (btn) {
-            const on = btn.dataset.topic === topic;
-            btn.classList.toggle('is-active', on);
-            btn.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        $$('.topic-view').forEach(function (view) {
-            const on = view.dataset.view === topic;
-            view.hidden = !on;
-            view.classList.toggle('is-active', on);
-        });
-        if (topic === 'rules') applyRuleSubUI();
-        if (topic === 'operators') renderOperators();
-        updateTopicBackLink();
+        applyTopicTabsUI();
+        applyMainViewUI();
         syncHash();
         if (opts && opts.scroll) scrollToTopics();
     }
@@ -832,6 +919,12 @@
        ============================================ */
 
     function bindEvents() {
+        $$('.wiki-topic-tab').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                setWikiTopic(btn.dataset.wikiTopic);
+            });
+        });
+
         $$('.topic-tab').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 goTopic(btn.dataset.topic);
