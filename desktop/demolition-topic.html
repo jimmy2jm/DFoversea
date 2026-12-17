@@ -29,16 +29,7 @@
     </nav>
 
     <main class="main-container topic-main">
-        <!-- 专题头部：紧贴导航的紧凑标题区，不做大 Hero -->
-        <header class="topic-head">
-            <div class="topic-head-main">
-                <div class="topic-kicker"><span class="topic-kicker-bar"></span>WIKI / 游戏百科</div>
-                <h1>游戏百科</h1>
-                <p>玩法规则、干员、地图与改枪攻略，按主题归档。</p>
-            </div>
-        </header>
-
-        <!-- L2 专题页签：当前只有爆破专区，后续新增攻略在此加页签；游戏百科默认直接展示当前专题 -->
+        <!-- L2 专题页签：紧接一级导航，左侧起始；当前只有爆破专区，后续新增攻略直接在此并行加页签 -->
         <div class="wiki-topic-bar">
             <nav class="wiki-topic-tabs" aria-label="百科专题">
                 <a class="wiki-topic-tab is-active" href="demolition-topic.html" aria-current="page">
@@ -46,7 +37,7 @@
                     <span>爆破专区</span>
                 </a>
             </nav>
-            <span class="wiki-topic-hint">后续新增攻略内容时，在此添加专题页签</span>
+            <button class="wiki-topic-back" id="wiki-topic-back" type="button" hidden>← 返回</button>
         </div>
 
         <!-- 01 新手速通 -->

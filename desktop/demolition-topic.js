@@ -184,7 +184,8 @@
         loadoutFilter: 'all',
         operatorRole: 'all',
         currentOpId: null,
-        opSwitchOpen: false
+        opSwitchOpen: false,
+        backStack: []
     };
 
     let lastFocusedBeforeModal = null;
@@ -277,10 +278,56 @@
         });
     }
 
+    const TOPIC_LABELS = {
+        guide: '新手速通',
+        rules: '规则与机制',
+        loadouts: '改枪攻略',
+        maps: '地图熟图',
+        operators: '干员攻略'
+    };
+
+    function pushViewHistory() {
+        const prev = state.backStack[state.backStack.length - 1];
+        if (prev && prev.topic === state.topic && prev.ruleSub === state.ruleSub && prev.currentOpId === state.currentOpId) return;
+        state.backStack.push({
+            topic: state.topic,
+            ruleSub: state.ruleSub,
+            currentOpId: state.currentOpId
+        });
+        if (state.backStack.length > 20) state.backStack.shift();
+    }
+
+    function updateTopicBackLink() {
+        const backBtn = $('#wiki-topic-back');
+        if (!backBtn) return;
+        const prev = state.backStack[state.backStack.length - 1];
+        const inOperatorDetail = state.topic === 'operators' && !!state.currentOpId;
+        if (!prev || inOperatorDetail) {
+            backBtn.hidden = true;
+            return;
+        }
+        const label = TOPIC_LABELS[prev.topic] || '';
+        backBtn.hidden = false;
+        backBtn.textContent = '← 返回' + label;
+        backBtn.setAttribute('aria-label', '返回' + label);
+    }
+
+    function goBack() {
+        if (!state.backStack.length) return;
+        const prev = state.backStack.pop();
+        state.topic = prev.topic;
+        state.ruleSub = prev.ruleSub;
+        state.currentOpId = prev.topic === 'operators' ? (prev.currentOpId || null) : null;
+        state.opSwitchOpen = false;
+        setTopic(state.topic);
+        scrollToTopics();
+    }
+
     function setRuleSub(sub, silent) {
         if (RULE_SUBS.indexOf(sub) === -1) return;
         state.ruleSub = sub;
         applyRuleSubUI();
+        updateTopicBackLink();
         if (!silent) syncHash();
     }
 
@@ -299,23 +346,34 @@
         });
         if (topic === 'rules') applyRuleSubUI();
         if (topic === 'operators') renderOperators();
+        updateTopicBackLink();
         syncHash();
         if (opts && opts.scroll) scrollToTopics();
     }
 
     function goRules(sub) {
-        if (RULE_SUBS.indexOf(sub) !== -1) state.ruleSub = sub;
-        applyRuleSubUI();
+        const targetSub = RULE_SUBS.indexOf(sub) !== -1 ? sub : state.ruleSub;
         if (state.topic !== 'rules') {
+            pushViewHistory();
+            state.ruleSub = targetSub;
+            applyRuleSubUI();
             setTopic('rules');
         } else {
+            state.ruleSub = targetSub;
+            applyRuleSubUI();
             syncHash();
         }
         scrollToTopics();
     }
 
     function goTopic(topic) {
-        if (topic === 'operators' && state.topic !== 'operators') {
+        if (TOPICS.indexOf(topic) === -1) return;
+        if (topic === state.topic) {
+            scrollToTopics();
+            return;
+        }
+        pushViewHistory();
+        if (topic === 'operators') {
             state.currentOpId = null;
             state.opSwitchOpen = false;
         }
@@ -676,6 +734,7 @@
         state.currentOpId = id;
         state.opSwitchOpen = false;
         renderOperators();
+        updateTopicBackLink();
         syncHash();
         scrollToTopics();
     }
@@ -684,6 +743,7 @@
         state.currentOpId = null;
         state.opSwitchOpen = false;
         renderOperators();
+        updateTopicBackLink();
         syncHash();
         scrollToTopics();
     }
@@ -783,6 +843,11 @@
                 setRuleSub(btn.dataset.ruleSub);
             });
         });
+
+        const topicBack = $('#wiki-topic-back');
+        if (topicBack) {
+            topicBack.addEventListener('click', goBack);
+        }
 
         const roleTabs = $('#op-role-tabs');
         if (roleTabs) {
@@ -924,6 +989,7 @@
         window.addEventListener('hashchange', function () {
             state.currentOpId = null;
             state.opSwitchOpen = false;
+            state.backStack = [];
             parseHash();
             setTopic(state.topic);
         });
