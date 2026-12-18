@@ -71,90 +71,8 @@
     }
 
     /* ============================================
-       总览侧栏：能力雷达 / 爆破命中专项 / 常用配置 Top3
+       总览侧栏：爆破命中分布 / 常用配置 Top3
        ============================================ */
-
-    function renderRadarSVG(svg, dims, mode) {
-        if (!svg) return;
-        const cx = 125;
-        const cy = 108;
-        const R = 70;
-        const n = dims.length;
-        const point = (i, r) => {
-            const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-            return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
-        };
-
-        let grid = '';
-        let axes = '';
-        let labels = '';
-        let hitAreas = '';
-
-        [0.25, 0.5, 0.75, 1].forEach(level => {
-            const pts = dims.map((_, i) => point(i, R * level).join(',')).join(' ');
-            grid += `<polygon points="${pts}" fill="none" stroke="rgba(84,112,118,0.42)" stroke-width="1"/>`;
-        });
-
-        dims.forEach((dim, i) => {
-            const [x, y] = point(i, R);
-            axes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(84,112,118,0.35)" stroke-width="1"/>`;
-
-            const [lx, ly] = point(i, R + 22);
-            labels += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" fill="rgba(255,255,255,0.84)" font-size="11" font-weight="600" class="mda-radar-hit-target" data-mda-radar-idx="${i}">${esc(dim.name)}</text>`;
-
-            const [rx, ry] = point(i, R * (dim.recent / 100));
-            hitAreas += `
-                <circle cx="${rx}" cy="${ry}" r="4" fill="#24f4b2"/>
-                <circle cx="${rx}" cy="${ry}" r="16" fill="transparent" class="mda-radar-hit-target" data-mda-radar-idx="${i}"/>
-            `;
-        });
-
-        const avgPoints = dims.map((d, i) => point(i, R * (d.avg / 100)).join(',')).join(' ');
-        const recentPoints = dims.map((d, i) => point(i, R * (d.recent / 100)).join(',')).join(' ');
-
-        svg.innerHTML = `
-            ${grid}${axes}
-            <polygon points="${avgPoints}" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="3,2"/>
-            <polygon points="${recentPoints}" fill="rgba(36,244,178,0.20)" stroke="#24f4b2" stroke-width="2"/>
-            ${labels}${hitAreas}
-        `;
-
-        svg.querySelectorAll('[data-mda-radar-idx]').forEach(node => {
-            const idx = Number(node.getAttribute('data-mda-radar-idx'));
-            node.addEventListener('mouseenter', () => showRadarTip(mode, idx));
-            node.addEventListener('mouseleave', () => hideRadarTip(mode));
-            node.addEventListener('click', event => {
-                event.stopPropagation();
-                showRadarTip(mode, idx);
-            });
-        });
-    }
-
-    function showRadarTip(mode, idx) {
-        const dim = DATA.modes[mode] && DATA.modes[mode].radar[idx];
-        if (!dim) return;
-        const tip = document.getElementById(`mda-radar-tip-${mode}`);
-        if (!tip) return;
-        const diff = Math.round((dim.recent - dim.avg) * 10) / 10;
-        const up = diff >= 0;
-        tip.innerHTML = `
-            <div class="mda-rt-head">
-                <span class="mda-rt-title">${esc(dim.name)}</span>
-                <span class="mda-rt-diff ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} 较赛季 ${up ? '+' : ''}${diff}</span>
-            </div>
-            <div class="mda-rt-vals">
-                <span>${esc(i18n('myDataAbility.recent10', '近10局'))} <b class="hi">${esc(dim.labelR)}</b></span>
-                <span>${esc(i18n('myDataAbility.seasonAvg', '赛季平均'))} <b>${esc(dim.labelA)}</b></span>
-            </div>
-            <div class="mda-rt-desc">${esc(dim.desc)}</div>
-        `;
-        tip.classList.add('show');
-    }
-
-    function hideRadarTip(mode) {
-        const tip = document.getElementById(`mda-radar-tip-${mode}`);
-        if (tip) tip.classList.remove('show');
-    }
 
     function renderHitBodySVG(hitParts) {
         const byPart = {};
@@ -250,21 +168,6 @@
         ` : '';
 
         root.innerHTML = `
-            <div class="mda-panel">
-                <div class="mda-card-header">
-                    <span class="mda-card-title">${esc(i18n('myDataAbility.ability', '能力评估'))}</span>
-                    <span class="mda-card-meta">${esc(i18n('myDataAbility.recentVsSeason', '近10局 vs 赛季'))}</span>
-                </div>
-                <div class="mda-side-radar-body">
-                    <svg id="mda-radar-${mode}" class="mda-radar-svg" width="250" height="214" viewBox="0 0 250 214" role="img" aria-label="能力评估雷达图"></svg>
-                    <div class="mda-radar-legend">
-                        <span><i class="mda-legend-dot" style="background:#24f4b2"></i>${esc(i18n('myDataAbility.recent10', '近10局'))}</span>
-                        <span><i class="mda-legend-dot" style="background:rgba(255,255,255,0.42)"></i>${esc(i18n('myDataAbility.seasonAvg', '赛季平均'))}</span>
-                    </div>
-                    <div class="mda-radar-hint">${esc(i18n('myDataAbility.radarHint', '悬停各维度顶点查看详细数值'))}</div>
-                    <div class="mda-radar-tooltip" id="mda-radar-tip-${mode}"></div>
-                </div>
-            </div>
             ${hitPanel}
             <div class="mda-panel">
                 <div class="mda-card-header">
@@ -329,9 +232,6 @@
                 </div>
             </div>
         `;
-
-        const svg = document.getElementById(`mda-radar-${mode}`);
-        renderRadarSVG(svg, data.radar, mode);
     }
 
     /* ============================================
@@ -712,12 +612,6 @@
                 const mode = host.id.replace('-mode-content', '');
                 switchModeTab(mode, 'matches');
             });
-        });
-
-        // 点击页面其他区域收起雷达 tooltip
-        document.addEventListener('click', event => {
-            if (event.target.closest('.mda-radar-hit-target')) return;
-            MODES.forEach(hideRadarTip);
         });
     }
 

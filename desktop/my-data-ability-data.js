@@ -32,13 +32,6 @@
 
         modes: {
             fenghuo: {
-                radar: [
-                    { name: '战斗', recent: 78, avg: 72, labelR: '78', labelA: '72', desc: '综合场均击败、伤害与正面交战效率' },
-                    { name: '财富', recent: 96, avg: 88, labelR: '96', labelA: '88', desc: '综合带出总价值、净收益与赚损比表现' },
-                    { name: '生存', recent: 74, avg: 79, labelR: '74', labelA: '79', desc: '综合撤离率、存活时长与承伤控制' },
-                    { name: '合作', recent: 70, avg: 66, labelR: '70', labelA: '66', desc: '综合救助、复活队友与带出队友装备价值' },
-                    { name: '探索', recent: 81, avg: 72, labelR: '81', labelA: '72', desc: '综合高价值点位搜索、破译与任务完成度' }
-                ],
                 mapCols: [
                     { key: 'name', label: '地图' },
                     { key: 'matches', label: '对局数' },
@@ -87,13 +80,6 @@
             },
 
             zhanchang: {
-                radar: [
-                    { name: '进攻', recent: 84, avg: 78, labelR: '84', labelA: '78', desc: '综合每分钟击败、突破与压制能力' },
-                    { name: '得分', recent: 88, avg: 80, labelR: '88', labelA: '80', desc: '综合分均得分（SPM）与场均贡献分' },
-                    { name: '生存', recent: 69, avg: 72, labelR: '69', labelA: '72', desc: '综合战损比（KD）与连续存活表现' },
-                    { name: '占点', recent: 76, avg: 71, labelR: '76', labelA: '71', desc: '综合据点占领、防守与目标推进贡献' },
-                    { name: '支援', recent: 74, avg: 68, labelR: '74', labelA: '68', desc: '综合救援、补给、侦查与载具协同' }
-                ],
                 mapCols: [
                     { key: 'name', label: '战场地图' },
                     { key: 'matches', label: '场次' },
@@ -136,13 +122,6 @@
             },
 
             baopo: {
-                radar: [
-                    { name: '回合击杀', recent: 78, avg: 68, labelR: '0.88', labelA: '0.76', desc: '平均每回合击败敌方干员数（KPR）' },
-                    { name: '有效贡献', recent: 82, avg: 74, labelR: '78.4%', labelA: '74.2%', desc: '击杀、助攻、存活或换人回合占比（KAST）' },
-                    { name: '场均首杀', recent: 74, avg: 62, labelR: '2.1', labelA: '1.86', desc: '每场对局拿到回合首个击败的平均次数' },
-                    { name: '回合伤害', recent: 86, avg: 79, labelR: '172', labelA: '158', desc: '平均每回合对敌方造成的总伤害（ADR）' },
-                    { name: '多杀率', recent: 72, avg: 66, labelR: '24.6%', labelA: '21.8%', desc: '单回合完成双杀及以上的回合占比' }
-                ],
                 hitParts: [
                     { part: '头部', pct: 34.6, count: 428, head: true },
                     { part: '胸部', pct: 41.2, count: 510 },
