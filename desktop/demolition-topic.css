@@ -34,7 +34,7 @@
     width: min(1060px, calc(100vw - 36px));
     max-width: 1060px;
     margin: 66px auto 0;
-    padding: 20px 0 44px;
+    padding: 16px 0 44px;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -52,22 +52,20 @@
 }
 
 /* ============================================
-   专题头部
+   L2 百科专题页签（顶部下划线式，紧接一级导航）
    ============================================ */
 
 .wiki-topic-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 2px;
+    align-items: flex-end;
+    border-bottom: 1px solid rgba(84, 112, 118, 0.5);
     margin-bottom: -4px;
 }
 
 .wiki-topic-tabs {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 28px;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
@@ -78,140 +76,132 @@
 }
 
 .wiki-topic-tab {
+    position: relative;
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 20px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.68);
-    font-size: 0.9rem;
+    gap: 6px;
+    height: 44px;
+    padding: 0 2px;
+    margin-bottom: -1px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: rgba(255, 255, 255, 0.58);
+    font-family: inherit;
+    font-size: 1.05rem;
     font-weight: 800;
     letter-spacing: 0.03em;
     line-height: 1;
-    text-decoration: none;
     white-space: nowrap;
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .wiki-topic-tab:hover {
-    background: rgba(36, 244, 178, 0.06);
-    border-color: rgba(36, 244, 178, 0.4);
     color: rgba(255, 255, 255, 0.92);
 }
 
 .wiki-topic-tab.is-active {
+    color: var(--tp-green);
+    border-bottom-color: var(--tp-green);
+    text-shadow: 0 0 12px rgba(36, 244, 178, 0.2);
+}
+
+.wiki-topic-tab-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 5px;
+    border: 1px solid rgba(84, 112, 118, 0.5);
+    background: rgba(6, 18, 20, 0.45);
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+}
+
+.wiki-topic-tab.is-active .wiki-topic-tab-tag {
+    border-color: rgba(36, 244, 178, 0.4);
+    color: inherit;
+    opacity: 0.78;
+}
+
+.wiki-topic-back {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    margin: 0 0 8px auto;
+    padding: 0 10px;
+    background: rgba(36, 244, 178, 0.06);
+    border: 1px solid rgba(36, 244, 178, 0.4);
+    color: var(--tp-green);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.wiki-topic-back:hover {
     background: var(--tp-green);
     border-color: var(--tp-green);
     color: #031816;
 }
 
-.wiki-topic-tab-idx {
+/* Wiki / 地图 二级入口占位视图 */
+.wiki-placeholder-body {
+    padding: 34px 20px;
+    text-align: center;
+    background: rgba(6, 18, 20, 0.35);
+    border: 1px dashed rgba(84, 112, 118, 0.45);
+}
+
+.wiki-placeholder-kicker {
+    display: inline-block;
     font-family: 'Orbitron', monospace;
-    font-size: 0.56rem;
+    font-size: 0.58rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    opacity: 0.6;
-}
-
-.wiki-topic-tab.is-active .wiki-topic-tab-idx {
-    opacity: 0.72;
-}
-
-.wiki-topic-hint {
-    font-size: 0.66rem;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
-    color: rgba(255, 255, 255, 0.34);
-    text-align: right;
-}
-
-.topic-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(84, 112, 118, 0.5);
-    position: relative;
-}
-
-.topic-head::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 72px;
-    height: 2px;
-    background: var(--tp-green);
-    box-shadow: 0 0 10px rgba(36, 244, 178, 0.4);
-}
-
-.topic-kicker {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-family: 'Orbitron', monospace;
-    font-size: 0.64rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     color: var(--tp-green);
 }
 
-.topic-kicker-bar {
-    width: 3px;
-    height: 12px;
-    background: var(--tp-green);
-}
-
-.topic-head h1 {
-    margin-top: 5px;
-    font-size: 1.8rem;
-    line-height: 1.15;
+.wiki-placeholder-body h2 {
+    margin-top: 8px;
+    font-size: 1.2rem;
     font-weight: 800;
     letter-spacing: 0.03em;
-    color: rgba(255, 255, 255, 0.94);
+    color: rgba(255, 255, 255, 0.9);
 }
 
-.topic-head p {
-    margin-top: 6px;
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.56);
-    line-height: 1.5;
+.wiki-placeholder-body p {
+    max-width: 560px;
+    margin: 8px auto 0;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.52);
 }
 
-.topic-head-meta {
+.wiki-placeholder-tags {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 6px;
-    flex: none;
-}
-
-.topic-meta-chip {
-    display: inline-flex;
     align-items: center;
-    height: 25px;
-    padding: 0 9px;
-    border: 1px solid rgba(84, 112, 118, 0.55);
-    background: rgba(6, 18, 20, 0.5);
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
 }
 
-.topic-meta-chip.is-accent {
-    border-color: rgba(36, 244, 178, 0.5);
-    background: rgba(36, 244, 178, 0.08);
-    color: var(--tp-green);
-}
-
-.topic-meta-chip.is-muted {
-    color: rgba(255, 255, 255, 0.42);
+.wiki-placeholder-tags .tp-tag {
+    height: 22px;
+    padding: 0 8px;
+    color: rgba(255, 255, 255, 0.54);
 }
 
 /* ============================================
@@ -3095,16 +3085,6 @@
 }
 
 @media (max-width: 960px) {
-    .topic-head {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .topic-head-meta {
-        justify-content: flex-start;
-    }
-
     .guide-band {
         grid-template-columns: 1fr;
     }
@@ -3165,19 +3145,8 @@
 }
 
 @media (max-width: 720px) {
-    .wiki-topic-bar {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 4px;
-        margin-bottom: 0;
-    }
-
     .wiki-topic-tabs {
-        width: 100%;
-    }
-
-    .wiki-topic-hint {
-        text-align: left;
+        gap: 20px;
     }
 
     .topic-tabs {
